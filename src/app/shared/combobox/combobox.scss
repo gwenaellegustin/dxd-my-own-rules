@@ -4,15 +4,21 @@
 }
 
 // The arrow is a button inside the field: same place and size as the clear / hide buttons
-// (see <app-clearable>), so the icons of every field line up
+// (see <app-clearable>), so the icons of every field line up; centred on the field when inside
+// one (--field-button-top / -right, see .field)
 .combobox__input {
   padding-right: calc(var(--space-200) + var(--field-button-size) + var(--space-200));
 }
 
+// Inside a field the arrow is placed on the pill, in its padding (see .field)
+:host-context(.field) .combobox__input {
+  padding-right: var(--field-button-size);
+}
+
 .combobox__toggle {
   position: absolute;
-  top: calc(var(--control-height) / 2);
-  right: var(--space-200);
+  top: var(--field-button-top, calc(var(--control-height-inline) / 2));
+  right: var(--field-button-right, var(--space-200));
   transform: translateY(-50%);
   width: var(--field-button-size);
   height: var(--field-button-size);

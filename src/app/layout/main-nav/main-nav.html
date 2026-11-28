@@ -32,8 +32,10 @@
 </div>
 
 <ng-template #link let-item let-cls="cls" let-close="close">
+  <!-- A pill of the menu is a whole number of grid cells wide -->
   <a
     [class]="cls"
+    appSnap="inline"
     [routerLink]="item.path"
     routerLinkActive="{{ cls }}--active"
     ariaCurrentWhenActive="page"

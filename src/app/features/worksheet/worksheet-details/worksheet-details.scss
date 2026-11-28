@@ -3,62 +3,90 @@
 :host {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-400);
+  gap: var(--space-800);
+  // Rounded up to whole grid cells (SnapToGrid); in calc(), a space slightly negative is taken as 0
+  padding-bottom: calc(var(--snap-y, 0px));
 
-  @include bp.area-below(bp.$width-md) {
+  @include bp.area-below(bp.$width-sm) {
     flex-direction: column;
     align-items: stretch;
   }
 }
 
-// Actions of the page above the fields; the damage diagram is on the right of both
+// The fields; the actions of the page and the damage diagram are on the right
 .main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
 }
 
+// Pills touching each other (the two of a row as high as each other), on a grey ground that fills
+// the gaps between their round ends inside the grid; on the left it joins the band of the page. The
+// gaps on the top, right and bottom edges stay open (like the menu): the ground is one cell in from
+// them. Under it, the white space rounds into the band (hollow quarter circle of one cell)
 .fields {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-200);
+  // Columns on the grid: the first one a whole number of cells, the second the rest
+  grid-template-columns: round(down, 50%, var(--cell-size)) minmax(0, 1fr);
+  background:
+    linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100% no-repeat,
+    linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+      calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(
+      circle at 100% 100%,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+    pointer-events: none;
+  }
 
   @include bp.area-below(bp.$width-xs) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-// Field + icon button (vehicle → vehicle info): the label stays aligned with
-// its row neighbour; the button sits at the top of the field, centred on its first row
-// (label height + label gap, minus half the extra size of the primary button)
+// Field + round button (vehicle → vehicle info), touching
 .field-row {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-200);
 
   .field {
     flex: 1;
     align-self: stretch;
   }
+}
 
-  .icon-button {
-    margin-top: calc(
-      var(--font-size-medium) * var(--line-height-body) + var(--space-200) - var(--space-100) / 2
-    );
+// Actions of the page, then the damage diagram
+.aside {
+  flex: none;
+  width: var(--damage-diagram-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-800);
+
+  @include bp.area-below(bp.$width-sm) {
+    width: 100%;
   }
 }
 
 .damage {
-  flex: none;
-  width: var(--damage-diagram-width);
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-100);
 
-  @include bp.area-below(bp.$width-md) {
+  @include bp.area-below(bp.$width-sm) {
     width: 100%;
     max-width: var(--damage-diagram-width);
     align-self: center;

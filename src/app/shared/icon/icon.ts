@@ -13,6 +13,8 @@ const MATERIAL_SYMBOLS = {
   check: 'check',
   'chevron-down': 'keyboard_arrow_down',
   'chevron-right': 'keyboard_arrow_right',
+  grid: 'grid_on',
+  'grid-off': 'grid_off',
   close: 'close',
   delete: 'delete',
   edit: 'edit',

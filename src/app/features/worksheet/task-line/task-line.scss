@@ -6,15 +6,23 @@
   // Containing block and stacking context of the spreading colour (under the content)
   position: relative;
   isolation: isolate;
+  // A pill as high as a control (its row of fields and buttons centred in it), stacked on the
+  // next line
+  // Rows of one cell, touching; the whole line rounded up to whole cells (SnapToGrid: --snap-y)
   display: flex;
   flex-direction: column;
-  gap: var(--space-100);
-  padding: var(--space-400);
+  justify-content: center;
+  min-height: var(--control-height);
+  --line-padding-block: calc(
+    (var(--control-height) - var(--control-height-inline)) / 2 - var(--stroke-border)
+  );
+  padding: calc(var(--line-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
+    calc(var(--line-padding-block) + var(--snap-y-end, 0px));
   // The title starts where the text of an "Other" line does (its field: line padding + field
   // border + field padding), so the texts of both kinds of lines are aligned
   padding-left: calc(var(--space-400) + var(--stroke-border) + var(--space-400));
   background: var(--line-bg);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   transition: background-color var(--transition-fast);
 }
@@ -151,7 +159,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-200);
-  min-height: var(--control-height);
+  min-height: var(--control-height-inline);
 }
 
 .line__quantity {
@@ -163,6 +171,12 @@
     width: var(--control-width-quantity);
     text-align: right;
   }
+}
+
+// Small, inside the line
+.line__note-toggle {
+  width: var(--control-height-inline);
+  height: var(--control-height-inline);
 }
 
 .line__note-toggle--hidden {

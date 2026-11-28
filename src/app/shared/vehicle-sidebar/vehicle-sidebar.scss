@@ -2,25 +2,151 @@
 
 @include side-panel.side-panel(left);
 
-.panel {
-  background: var(--color-background);
+// Search and buttons: pills side by side, touching (global .search-row)
+.search-row {
+  position: relative;
+  gap: 0;
+
+  // The first card shown: the hollow quarter circle above it (see .side-card--selected), under the
+  // round end of the last button. The hollow corners overlap what they join by 1px: no light seam
+  // between them at fractional sizes
+  &--joined::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    width: var(--cell-size);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+    pointer-events: none;
+  }
 }
 
+// Groups one under the other; in a group the cards touch each other. No scrollbar (wheel, touch,
+// keyboard): it would keep the cards from touching the grey band of the page
 .panel__scroll {
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  padding: var(--space-400);
+  gap: var(--space-800);
+  padding-bottom: var(--space-800);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > .text-secondary {
+    padding: var(--space-400);
+  }
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
+}
+
+// Title of a group: a grey tab on top of its cards; a collapsible group (done items) has its arrow
+// in a round tab next to it. Under the gap between the two round ends, grey down to the cards,
+// and after the last one a hollow quarter circle of one cell joins the tab to the cards
+.group__heading {
+  display: flex;
+}
+
+.group__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font: inherit;
+  text-align: left;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right bottom /
+    calc(100% - var(--cell-size)) 50% no-repeat;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: calc(100% - 1px);
+    bottom: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--cell-size) - 0.5px), var(--color-neutral) var(--cell-size));
+  }
+
+  // Closed: nothing under the tab to join
+  &[aria-expanded='false'] {
+    background: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  &:hover .group__chevron {
+    background: var(--color-on-background-faint);
+  }
+}
+
+// Width rounded up to whole grid cells (SnapToGrid: --snap-x)
+.group__title {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height);
+  padding-inline: calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px))
+    calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px));
+  border-radius: var(--radius-200);
+  background: var(--color-neutral);
+}
+
+// Turned when the group is closed
+.group__chevron app-icon {
+  transition: transform var(--transition-fast);
+
+  [aria-expanded='false'] & {
+    transform: rotate(-90deg);
+  }
 }
 
 .sort__check--hidden {
   visibility: hidden;
 }
 
-// The cards: global .side-card (styles.scss), also shown in the design system page
+// The cards: global .side-card (styles.scss), also shown in the design system page. The card shown
+// links to the content: square on the right, its grey flows into the band of the page, rising and
+// falling into it in a hollow quarter circle of one cell above and under it (along the round end
+// of the card next to it)
+.side-card--selected {
+  position: relative;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: calc(-1 * var(--stroke-border));
+    width: var(--cell-size);
+    height: calc(var(--cell-size) + 1px);
+    pointer-events: none;
+  }
+
+  &::before {
+    bottom: calc(100% - 1px);
+    background: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+  }
+
+  &::after {
+    top: calc(100% - 1px);
+    background: radial-gradient(
+      circle at 0 100%,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+  }
+}

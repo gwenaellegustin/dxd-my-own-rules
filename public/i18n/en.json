@@ -354,7 +354,9 @@
     "forward": "Forward",
     "edits": "Edits",
     "undo": "Undo (Ctrl+Z)",
-    "redo": "Redo (Ctrl+Y)"
+    "redo": "Redo (Ctrl+Y)",
+    "showGrid": "Show the grid",
+    "hideGrid": "Hide the grid"
   },
   "designSystem": {
     "title": "Design system",
@@ -458,12 +460,12 @@
       "derived": "Made from other tokens: change them instead"
     },
     "usage": {
-      "color-background": "Behind the elements: page, side panels, transcript days; also groups inside a card, chips, read-only fields and done items (invoiced worksheet, paid invoice).",
+      "color-background": "Behind the elements: page, side panels, transcript days; also chips and done items (invoiced worksheet, paid invoice).",
       "color-on-background": "Text, icons and outlines everywhere; dark buttons, current page of the menu, focus ring.",
-      "color-on-background-soft": "Secondary text (hints, dates, counts) and hover of dark buttons.",
-      "color-on-background-faint": "Placeholders, language code inside a field, empty values, clients not shown, damage legend marks.",
+      "color-on-background-soft": "Dark pills and buttons (main menu, main actions, panel buttons); secondary text (dates, counts).",
+      "color-on-background-faint": "Placeholders, labels inside a field, border of the fields and lines, empty values.",
       "color-surface": "Elements: cards, lines, panels, header, fields, menus, dialogs. Text on dark and red buttons.",
-      "color-neutral": "Grey background: hover and selected item, notices (archived client, price to fill), scrollbar thumb; dividers inside an element.",
+      "color-neutral": "Grey ground under a group of pills (fields, lines, search), filling the gaps between their round ends; grey buttons, selected item, border of the cards.",
       "color-info": "Planned lines, open invoices.",
       "color-success": "Done lines, paid invoices, ordered items.",
       "color-error": "Transcript problems and notification badges, sent and overdue invoices, damage marks, delete buttons.",
@@ -473,13 +475,13 @@
       "color-success-line": "Border of the paid status (32% of success).",
       "color-error-bg": "Background of problems and of the sent status (12% of error).",
       "color-error-line": "Border of problems and of the sent status (32% of error).",
-      "font-heading": "Titles and main menu (Bungee: capitals only, one weight).",
+      "font-heading": "Titles and main menu (Archivo Black, one weight).",
       "font-body": "All other text.",
       "font-size-heading": "Page and panel titles, section titles of a worksheet.",
       "font-size-subheading": "Titles of dialogs and of groups (vehicles, invoices…), days of the transcript and of the shopping list, main menu, tiles of this page.",
       "font-size-medium": "Body text, fields, buttons.",
       "font-size-small": "Hints, dates, chips and badges.",
-      "font-weight-regular": "Body text and titles (Bungee has a single weight).",
+      "font-weight-regular": "Body text and titles (Archivo Black has a single weight).",
       "font-weight-strong": "Emphasis: current choice, line titles, totals.",
       "line-height-single": "Controls on one line: buttons, fields, chips.",
       "line-height-body": "Body text and text areas.",
@@ -489,8 +491,8 @@
       "space-200": "Grouped elements: label and field, buttons of a row, items of a list; padding inside fields and buttons.",
       "space-400": "Same area: padding of cards, panels, pages and dialogs; gap between the blocks of an area.",
       "space-800": "Separate areas: sections of a page, columns of a layout, parts and padding of the invoice.",
-      "radius-100": "Small parts inside a control: checkbox, option of a switch or of a list, collapsible title, changed value.",
-      "radius-200": "Default: cards, lines, fields, buttons, chips, badges, menus, dialogs, images, chat bubbles.",
+      "radius-100": "Small marks inside a control: checkbox, notification badge.",
+      "radius-200": "Default, one cell of the grid: cards, lines, fields, buttons, chips, menus, dialogs, images, chat bubbles.",
       "radius-circle": "Real circles: radio buttons, company logo.",
       "stroke-border": "Outline of every element and field.",
       "stroke-strong": "Focus ring, selected card, active tab, element shown from a transcript change, resize handle, drop area (dashed).",
@@ -506,7 +508,13 @@
       "panel-width": "Width of an open side panel (left sidebar, transcript, tokens).",
       "panel-min-width": "Narrowest width when a side panel is resized by dragging its edge.",
       "panel-max-width": "Widest width when a side panel is resized by dragging its edge.",
-      "z-raised": "Above the next elements: head of a side panel over its list."
+      "z-raised": "Above the next elements: head of a side panel over its list.",
+      "color-hover": "Hover of the white elements (cards, icon buttons, menu items) and read-only fields.",
+      "control-height": "Two cells of the grid: buttons, icon buttons, fields, search, main menu, cards, lines.",
+      "control-height-inline": "One cell: a field inside a row (text of a line, quantity, invoice tables).",
+      "rail-width": "Width of a collapsed side panel: one button.",
+      "grid-cell": "Size wanted for a cell of the layout grid; the cell used is fitted so the window is a whole number of cells wide.",
+      "cell-size": "The cell of the layout grid actually used: every size and position is a whole number of cells."
     },
     "states": {
       "normal": "Normal",
@@ -563,7 +571,9 @@
       "sort": "Sort",
       "tool": "Worksheet",
       "transcript": "Transcript",
-      "upload": "Add a photo"
+      "upload": "Add a photo",
+      "grid": "Grid shown",
+      "grid-off": "Grid hidden"
     },
     "iconGroups": {
       "navigation": "Navigation",

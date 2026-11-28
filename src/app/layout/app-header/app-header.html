@@ -1,5 +1,5 @@
-<!-- Left: the pages, then back / forward (browser history) -->
-
+<!-- Left: the pages, then back / forward (browser history), touching -->
+<div class="start">
 <app-main-nav />
 
 <div class="tools tools--history" role="group" [attr.aria-label]="'header.history' | translate">
@@ -24,9 +24,21 @@
     <app-icon name="forward" />
   </button>
 </div>
+</div>
 
 <!-- Right: undo / redo (edits of the whole app), then the user menu (settings, language) -->
 <div class="tools" role="group" [attr.aria-label]="'header.edits' | translate">
+  <!-- TEMPORARY: shows / hides the grid of the layout behind the app -->
+  <button
+    type="button"
+    class="icon-button"
+    [attr.aria-pressed]="grid()"
+    [attr.aria-label]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
+    [attr.title]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
+    (click)="toggleGrid()"
+  >
+    <app-icon [name]="grid() ? 'grid-off' : 'grid'" />
+  </button>
   <button
     type="button"
     class="icon-button"
@@ -59,7 +71,6 @@
     (click)="account.toggle()"
   >
     <img class="account__logo" src="images/logo.png" alt="" />
-    <app-icon name="chevron-down" size="small" />
   </button>
 
   @if (account.open()) {

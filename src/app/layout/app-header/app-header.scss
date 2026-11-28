@@ -1,34 +1,40 @@
 @use 'breakpoints' as bp;
 
+// Pills as high as the header, against the top of the window. No background: what is under the
+// header shows in the round corners of its pills (the dark button of a side panel joins the menu)
 :host {
   position: relative;
   z-index: var(--z-menu);
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-400);
+  gap: var(--space-800);
   height: var(--header-height);
-  padding: var(--space-400);
-  background: var(--color-surface);
-  border-bottom: var(--stroke-border) solid var(--color-on-background);
-
-  @include bp.mobile {
-    gap: var(--space-200);
-    padding: var(--space-400) var(--space-200);
-  }
 }
 
-// Back / forward, undo / redo
+// The pages and back / forward, touching. The free space of the header comes after them (undo /
+// redo and the logo on the right)
+.start {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+// Back / forward, undo / redo: two round buttons in a grey pill
 .tools {
   flex: none;
   display: flex;
   align-items: center;
+  border-radius: var(--radius-200);
+  background: var(--color-neutral);
 
-  // Back / forward: the free space of the header comes after them (undo / redo on the right).
+  .icon-button:hover:not(:disabled) {
+    background: var(--color-on-background-faint);
+  }
+
   // Phones: the browser has its own back / forward, keep the room for the rest
   &--history {
-    flex: 1;
-
     @include bp.mobile {
       display: none;
     }
@@ -54,13 +60,19 @@
   flex-wrap: nowrap;
 }
 
+// The logo in a grey circle, in the top right corner (the transcript button joins it from under)
 .account__trigger {
-  display: flex;
-  align-items: center;
-  gap: var(--space-200);
-  height: var(--avatar-size);
-  border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  display: grid;
+  place-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-circle);
+  background: var(--color-neutral);
+  transition: background-color var(--transition-fast);
+
+  &:hover {
+    background: var(--color-on-background-faint);
+  }
 }
 
 // Company logo (round image): opens the user menu

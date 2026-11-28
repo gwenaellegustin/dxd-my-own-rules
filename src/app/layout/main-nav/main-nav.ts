@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs';
 import { Icon, IconName } from '../../shared/icon/icon';
 import { ShoppingListService } from '../../core/services/shopping-list.service';
 import { Dropdown } from '../../shared/dropdown/dropdown';
+import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 
 interface NavItem {
   path: string;
@@ -21,7 +22,7 @@ interface NavItem {
  */
 @Component({
   selector: 'app-main-nav',
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon, Dropdown],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon, Dropdown, SnapToGrid],
   templateUrl: './main-nav.html',
   styleUrl: './main-nav.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

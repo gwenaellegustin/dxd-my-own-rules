@@ -18,7 +18,9 @@
         <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
       </button>
 
-      <div class="search-row">
+      <!-- Search and buttons side by side. The first card shown: its grey rises under the last button
+           (the list would cut it) -->
+      <div class="search-row" [class.search-row--joined]="firstSelected() && listAtTop()">
       <div class="search">
         <app-clearable>
           <input
@@ -67,26 +69,51 @@
           }
         </div>
       }
-      </div>
 
       @if (newLabelKey(); as newLabel) {
-        <button type="button" class="button-subtle" (click)="create.emit()">
-          <app-icon name="plus-circle" size="small" />
-          {{ newLabel | translate }}
+        <button
+          type="button"
+          class="icon-button icon-button--primary"
+          [attr.aria-label]="newLabel | translate"
+          [attr.title]="newLabel | translate"
+          (click)="create.emit()"
+        >
+          <app-icon name="plus-circle" />
         </button>
       }
+      </div>
     </div>
 
-    <div class="panel__scroll">
+    <div class="panel__scroll" (scroll)="listAtTop.set($any($event.target).scrollTop === 0)">
       @for (group of visibleGroups(); track group.id) {
+        <!-- The cards touch each other, under the title tab -->
         <section class="group">
           @if (group.titleKey) {
-            <h3 class="text-subheading">{{ group.titleKey | translate }}</h3>
+            <h3 class="group__heading text-subheading">
+              @if (group.collapsible) {
+                <!-- Done items: the tab opens / closes the group (closed at first) -->
+                <button
+                  type="button"
+                  class="group__toggle"
+                  [attr.aria-expanded]="group.expanded"
+                  (click)="toggleGroup(group.id, group.expanded)"
+                >
+                  <span class="group__title" appSnap="inline">{{ group.titleKey | translate }}</span>
+                  <span class="icon-button icon-button--secondary group__chevron">
+                    <app-icon name="chevron-down" size="small" />
+                  </span>
+                  <span class="visually-hidden">{{ group.cards.length }}</span>
+                </button>
+              } @else {
+                <span class="group__title" appSnap="inline">{{ group.titleKey | translate }}</span>
+              }
+            </h3>
           }
-          @for (card of group.cards; track card.id) {
+          @for (card of group.expanded ? group.cards : []; track card.id) {
             <button
               type="button"
               class="side-card"
+              appSnap
               [class.side-card--done]="card.done"
               [class.side-card--selected]="card.id === selectedId()"
               [attr.aria-current]="card.id === selectedId() ? 'true' : null"

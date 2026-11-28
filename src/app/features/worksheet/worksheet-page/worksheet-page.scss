@@ -3,53 +3,138 @@
   display: contents;
 }
 
-// As wide as the other pages at most, centred in the work area
+// A column as wide as the other pages at most, centred in the work area, both a whole number of
+// grid cells. On its left, from the side panel to the column, a grey band, its top corner round:
+// the grey grounds of the fields and lines join it, the round ends of the cards and of the button of
+// the side panel touch it. On the right, the rest of the work area
 .work-area__content {
+  --column: round(down, min(100% - 2 * var(--cell-size), var(--page-max-width)), var(--cell-size));
+  --band-width: round(down, (100% - var(--column)) / 2, var(--cell-size));
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  width: 100%;
-  max-width: calc(var(--page-max-width) + 2 * var(--space-400));
-  margin-inline: auto;
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
+  gap: var(--space-800);
+  min-height: 100%;
+  padding: var(--space-800) calc(100% - var(--band-width) - var(--column)) var(--page-bottom-space)
+    var(--band-width);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: var(--space-800);
+    bottom: 0;
+    left: 0;
+    // 1px under the grey grounds next to it: no light seam between them at fractional sizes
+    width: calc(var(--band-width) + 1px);
+    background: var(--color-neutral);
+    border-top-left-radius: var(--radius-200);
+  }
 }
 
 .work-area__empty {
   padding: var(--space-400);
 }
 
+// The title tab on top of the lines, touching them
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
 }
 
 .section__heading {
   margin: 0;
 }
 
+// Above the tab, the white space rounds into the band (hollow quarter circle of one cell)
 .section__header {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-200);
+  gap: 0 var(--space-400);
+
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+    pointer-events: none;
+  }
 }
 
+// Title and arrow: a grey tab and a round tab next to it, touching. Under them, grey down to the
+// lines, and behind the top left corner (along the band); after the arrow, a hollow quarter circle
+// of one cell joins the tab to the lines
 .section__toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-100) 0;
-  border-radius: var(--radius-100);
   text-align: left;
+  background:
+    linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom / 100% 50% no-repeat,
+    linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 50% no-repeat;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: calc(100% - 1px);
+    bottom: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--cell-size) - 0.5px), var(--color-neutral) var(--cell-size));
+  }
+
+  // Closed: nothing under the tab to join
+  .section--collapsed & {
+    background: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  &:hover .section__chevron {
+    background: var(--color-on-background-faint);
+  }
+}
+
+// Width rounded up to whole grid cells (SnapToGrid: --snap-x)
+.section__title {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height);
+  padding-inline: calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px))
+    calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px));
+  border-radius: var(--radius-200);
+  background: var(--color-neutral);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
 }
 
 .section__chevron {
-  transition: transform var(--transition-fast);
+  display: grid;
+  place-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-circle);
+  background: var(--color-neutral);
+  transition: background-color var(--transition-fast);
 
-  .section--collapsed & {
-    transform: rotate(-90deg);
+  app-icon {
+    transition: transform var(--transition-fast);
+
+    .section--collapsed & {
+      transform: rotate(-90deg);
+    }
   }
 }
 
@@ -58,22 +143,42 @@
   font-weight: var(--font-weight-regular);
 }
 
+// The lines touch each other, on a grey ground that fills the gaps between their round ends (on
+// the left it joins the band); round on the right like the lines. Under them, the white space
+// rounds into the band (hollow quarter circle of one cell)
 .section__lines {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
+  border-radius: 0 var(--radius-200) var(--radius-200) 0;
+  background: var(--color-neutral);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(
+      circle at 100% 100%,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+    pointer-events: none;
+  }
 
   &[hidden] {
     display: none;
   }
 }
 
-// Above the worksheet fields (projected into WorksheetDetails): secondary button (delete /
-// reopen) on the left edge of the fields, primary button (create / open the invoice) on their right edge
+// Above the damage diagram (projected into WorksheetDetails): secondary button (delete / reopen),
+// then the primary one (create / open the invoice), on the right, a cell apart
 .worksheet-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: var(--space-200);
+  gap: var(--cell-size);
 }

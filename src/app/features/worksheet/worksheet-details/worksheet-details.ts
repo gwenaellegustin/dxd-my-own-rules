@@ -6,6 +6,7 @@ import { Clearable } from '../../../shared/clearable/clearable';
 import { BulletList } from '../../../shared/bullet-list/bullet-list';
 import { Combobox } from '../../../shared/combobox/combobox';
 import { VehicleDialog } from '../../../shared/vehicle-dialog/vehicle-dialog';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { ClientService } from '../../../core/services/client.service';
 import { isLocked } from '../../../core/services/worksheet.store';
 import { Damage, DamageType, Worksheet } from '../../../core/models/worksheet.model';
@@ -22,10 +23,13 @@ interface DamageLegend {
 /** Top of the work area: general information + damage diagram. */
 @Component({
   selector: 'app-worksheet-details',
-  imports: [TranslatePipe, Icon, AutoGrow, BulletList, Clearable, Combobox, VehicleDialog],
+  imports: [TranslatePipe, Icon, AutoGrow, BulletList, Clearable, Combobox, VehicleDialog, SnapToGrid],
   templateUrl: './worksheet-details.html',
   styleUrl: './worksheet-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // As high as a whole number of grid cells (fields or diagram, the taller), so the sections
+  // under it stay on the grid
+  hostDirectives: [SnapToGrid],
 })
 export class WorksheetDetails {
   protected readonly clients = inject(ClientService);

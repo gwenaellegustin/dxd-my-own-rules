@@ -6,6 +6,7 @@ import { Clearable } from '../clearable/clearable';
 import { VehicleLogo } from '../vehicle-logo/vehicle-logo';
 import { Dropdown } from '../dropdown/dropdown';
 import { PanelResize } from '../panel-resize/panel-resize';
+import { SnapToGrid } from '../snap-to-grid/snap-to-grid';
 import { PanelWidthService } from '../../core/services/panel-width.service';
 
 /** One card of the list: a vehicle and its client (a worksheet, an invoice…) */
@@ -48,6 +49,8 @@ export interface VehicleCardGroup {
   /** Translation key of the group heading; the first group (open items) has none in the design */
   titleKey: string | null;
   cards: VehicleCard[];
+  /** Done items (invoiced worksheets, paid invoices): the tab of the title opens the group, closed at first */
+  collapsible?: boolean;
 }
 
 /**
@@ -56,7 +59,7 @@ export interface VehicleCardGroup {
  */
 @Component({
   selector: 'app-vehicle-sidebar',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, VehicleLogo, Dropdown, PanelResize],
+  imports: [DatePipe, TranslatePipe, Icon, Clearable, VehicleLogo, Dropdown, PanelResize, SnapToGrid],
   templateUrl: './vehicle-sidebar.html',
   styleUrl: './vehicle-sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,18 +96,38 @@ export class VehicleSidebar {
   /** Width chosen by dragging the right edge, kept from one page to the other */
   protected readonly widths = inject(PanelWidthService);
 
+  /** Collapsible groups opened (true) or closed (false) by their tab, by group id */
+  private readonly toggled = signal<Record<string, boolean>>({});
 
-
-  /** Groups filtered by the search; empty groups are hidden */
+  /**
+   * Groups filtered by the search; empty groups are hidden. A collapsible group is closed at
+   * first, but open while searching or when it holds the card shown, so neither is ever hidden;
+   * its tab decides once used.
+   */
   protected readonly visibleGroups = computed(() => {
     const query = this.query().trim().toLowerCase();
+    const toggled = this.toggled();
     return this.groups()
-      .map((group) => ({
-        ...group,
-        cards: group.cards.filter((card) => !query || searchText(card).includes(query)),
-      }))
+      .map((group) => {
+        const cards = group.cards.filter((card) => !query || searchText(card).includes(query));
+        const holdsSelected = cards.some((card) => card.id === this.selectedId());
+        const expanded = !group.collapsible || (toggled[group.id] ?? (!!query || holdsSelected));
+        return { ...group, cards, expanded };
+      })
       .filter((group) => group.cards.length > 0);
   });
+
+  /** The card shown is the first of the list: it joins the band under the search row */
+  protected readonly firstSelected = computed(() => {
+    const first = this.visibleGroups()[0];
+    return !!first?.expanded && first.cards[0]?.id === this.selectedId();
+  });
+  /** The list is scrolled to its top (the first card right under the search row) */
+  protected readonly listAtTop = signal(true);
+
+  protected toggleGroup(id: string, expanded: boolean): void {
+    this.toggled.update((toggled) => ({ ...toggled, [id]: !expanded }));
+  }
 }
 
 /** What the search looks in: vehicle, client, title and second line */

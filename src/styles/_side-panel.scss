@@ -44,32 +44,28 @@
     }
   }
 
+  // White like the page: the pills inside it make its shape, no border
   :host {
     position: relative;
     flex: none;
     display: flex;
     min-height: 0;
     background: var(--color-surface);
-    border-#{$border-side}: var(--stroke-border) solid var(--color-on-background);
 
     @include bp.tablet-down {
-      // The rail keeps its full width: the border is added outside (else the rail overflows the
-      // window by 1px and the whole page scrolls)
-      box-sizing: content-box;
       width: var(--rail-width);
     }
 
     @include bp.mobile {
       width: auto;
-      border: 0;
-      border-bottom: var(--stroke-border) solid var(--color-on-background);
     }
   }
 
   .panel {
     // Desktop: the width chosen by dragging the inner edge, between the min / max tokens
     position: relative;
-    width: var(--panel-chosen-width, var(--panel-width));
+    // In whole pixels: its edge and the work area's meet without a light seam
+    width: round(nearest, var(--panel-chosen-width, var(--panel-width)), 1px);
     min-width: var(--panel-min-width);
     max-width: var(--panel-max-width);
     display: flex;
@@ -85,10 +81,8 @@
       z-index: var(--z-overlay);
       width: var(--panel-width);
       min-width: 0;
-      // Over the work area the panel is wider than the rail: it needs its own border on the
-      // work-area side (the border of :host only runs along the rail). No shadow: the backdrop
-      // already sets it apart, and a shadow next to the border looks doubled
-      border-#{$border-side}: var(--stroke-border) solid var(--color-on-background);
+      // Over the work area (the backdrop sets it apart): rounded on the work-area side
+      border-bottom-#{$border-side}-radius: var(--radius-200);
     }
 
     @include bp.mobile {
@@ -98,7 +92,7 @@
       right: 0;
       width: auto;
       max-width: none;
-      border: 0;
+      border-radius: 0;
     }
   }
 
@@ -125,28 +119,61 @@
     }
   }
 
-  // Shadow under the head: the list scrolls under it (above the list, which comes after it)
+  // Rows of pills, touching: the title with its button, then the search. The list scrolls under
+  // it (above the list, which comes after it)
   .panel__head {
     position: relative;
     z-index: var(--z-raised);
     flex: none;
     display: flex;
     flex-direction: column;
-    gap: var(--space-200);
-    padding: var(--space-400);
     background: var(--color-surface);
     box-shadow: var(--shadow-panel-head);
   }
 
+  // The dark button on the side of the window edge, the title centred in the rest
   .panel__title {
     display: flex;
     align-items: center;
-    gap: var(--space-400);
     width: 100%;
-    text-align: left;
+    min-height: var(--control-height);
+    text-align: center;
 
     h2 {
       flex: 1;
+      padding-inline: var(--space-400);
+    }
+
+    .icon-button--primary {
+      order: if($side == left, -1, 1);
+      @if $side == right {
+        margin-left: auto;
+      }
+    }
+  }
+
+  // The dark button at the top of the panel (open or collapsed) joins the header, along the edge
+  // of the window: dark behind its top corner and up to the middle of the header, where it meets
+  // the round end of the pill above (the header has no background). Not on phones (the rails are
+  // a toolbar there)
+  .panel__title .icon-button--primary,
+  .rail .icon-button--primary {
+    position: relative;
+    z-index: 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 50%;
+      #{$side}: 0;
+      z-index: -1;
+      width: 50%;
+      height: var(--control-height);
+      background: inherit;
+
+      @include bp.mobile {
+        display: none;
+      }
     }
   }
 
@@ -162,7 +189,6 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-400);
-    padding: var(--space-400);
 
     @include bp.mobile {
       width: 100%;

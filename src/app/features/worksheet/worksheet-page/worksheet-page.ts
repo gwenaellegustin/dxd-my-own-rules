@@ -14,6 +14,7 @@ import { WorksheetDetails } from '../worksheet-details/worksheet-details';
 import { TaskLine } from '../task-line/task-line';
 import { CarryOverDialog, CarryOverGroup, CarryOverResult } from '../carry-over-dialog/carry-over-dialog';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carried-over-dialog/carried-over-dialog';
 
 @Component({
@@ -28,6 +29,7 @@ import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carri
     CarryOverDialog,
     ConfirmDialog,
     CarriedOverDialog,
+    SnapToGrid,
   ],
   templateUrl: './worksheet-page.html',
   styleUrl: './worksheet-page.scss',
@@ -70,7 +72,12 @@ export class WorksheetPage {
       }));
     return [
       { id: 'open', titleKey: null, cards: cards(byStatus.open) },
-      { id: 'invoiced', titleKey: 'worksheets.groups.invoiced', cards: cards(byStatus.invoiced) },
+      {
+        id: 'invoiced',
+        titleKey: 'worksheets.groups.invoiced',
+        cards: cards(byStatus.invoiced),
+        collapsible: true,
+      },
     ];
   });
 

@@ -2,7 +2,7 @@ import { Directive, ElementRef, inject, input } from '@angular/core';
 import { PanelName, PanelWidthService } from '../../core/services/panel-width.service';
 
 /** Width added or removed by one arrow key */
-const KEY_STEP = 16;
+const KEY_STEP = 32; // about one grid cell (the width is then rounded to whole cells)
 
 /**
  * Handle on the inner edge of a side panel (desktop only, styled by the side-panel mixin): drag
@@ -64,11 +64,12 @@ export class PanelResize {
     return this.handle.parentElement!;
   }
 
-  /** Between the min / max width tokens */
+  /** Between the min / max width tokens, a whole number of grid cells */
   private resize(panel: HTMLElement, width: number): void {
     const style = getComputedStyle(panel);
     const min = parseFloat(style.getPropertyValue('--panel-min-width')) || 0;
     const max = parseFloat(style.getPropertyValue('--panel-max-width')) || width;
-    this.widths.set(this.name(), Math.min(max, Math.max(min, width)));
+    const cell = parseFloat(style.getPropertyValue('--cell-size')) || 1;
+    this.widths.set(this.name(), Math.round(Math.min(max, Math.max(min, width)) / cell) * cell);
   }
 }

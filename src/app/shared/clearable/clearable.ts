@@ -46,10 +46,11 @@ import { Icon } from '../icon/icon';
       min-width: 0;
     }
 
+    /* Centred on the field when inside one (--field-button-top / -right, see .field) */
     .clearable__button {
       position: absolute;
-      top: calc(var(--control-height) / 2);
-      right: var(--space-200);
+      top: var(--field-button-top, calc(var(--control-height-inline) / 2));
+      right: var(--field-button-right, var(--space-200));
       transform: translateY(-50%);
       display: grid;
       place-content: center;

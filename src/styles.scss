@@ -11,6 +11,44 @@
   box-sizing: border-box;
 }
 
+// Space added by SnapToGrid to round an element to whole grid cells: its own only, not inherited by
+// what is inside it (which has its own, or none)
+@property --snap-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --snap-x-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --snap-x-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --snap-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --snap-y-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --snap-y-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 // Desktop width for TypeScript (core/utils/breakpoints.ts), from the single scale of
 // _breakpoints.scss. On <html>, not :root, so the design system page does not list it as a token
 html {
@@ -85,6 +123,13 @@ button {
 // Typography
 // ---------------------------------------------------------------------------
 
+// Titles: drawn without hinting, so the dot of the i keeps apart from its stem (Archivo Black)
+.text-heading,
+.text-subheading,
+.pill {
+  text-rendering: geometricPrecision;
+}
+
 .text-heading {
   font-family: var(--font-heading);
   font-size: var(--font-size-heading);
@@ -115,15 +160,55 @@ button {
 // Form controls (Input Field, Textarea Field, Date Picker, Checkbox, Radio)
 // ---------------------------------------------------------------------------
 
+// A field is a pill holding its label (small, grey) above its value; the control inside has no
+// box of its own. Clicking anywhere in the pill focuses the control (the field is a <label>)
 .field {
+  // The buttons of the control (clear, list, calendar) are centred on the pill, not on its text
+  // row (see Clearable, Combobox, .date-field); at the top for a text area
+  --field-button-top: calc(var(--control-height) / 2 - var(--stroke-border));
+  --field-button-right: calc(var(--space-200) + var(--space-100));
+  // Label and value fill exactly two cells; taller (text area): rounded up to whole cells, the
+  // rest under the text (SnapToGrid: --snap-y)
+  --field-padding-block: calc(
+    (var(--control-height) - 2 * var(--stroke-border) - 1em * var(--line-height-body) - var(--control-height) / 2) / 2
+  );
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
   min-width: 0;
+  min-height: var(--control-height);
+  padding: var(--field-padding-block) var(--space-400) calc(var(--field-padding-block) + var(--snap-y, 0px));
+  background: var(--color-surface);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border-radius: var(--radius-200);
+  cursor: text;
+
+  &:has(.textarea) {
+    --field-button-top: calc(var(--space-200) + var(--field-button-size) / 2);
+  }
+
+  &:focus-within {
+    border-color: var(--color-on-background);
+    box-shadow: inset 0 0 0 var(--stroke-border) var(--color-on-background);
+  }
+
+  // Read-only (e.g. invoiced worksheet): light grey, the text stays readable
+  &:has(:disabled) {
+    background: var(--color-hover);
+    cursor: default;
+  }
+
+  // The buttons are placed on the pill itself
+  > .clearable,
+  > app-combobox,
+  > .date-field {
+    position: static;
+  }
 }
 
 .field__label {
   font-size: var(--font-size-medium);
+  color: var(--color-on-background-faint);
 }
 
 .input,
@@ -132,7 +217,7 @@ button {
   min-width: 0;
   padding: var(--space-200) var(--space-400);
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   color: var(--color-on-background);
   font-size: var(--font-size-medium);
@@ -151,7 +236,7 @@ button {
 
   // Read-only (e.g. invoiced worksheet): greyed, the text stays readable
   &:disabled {
-    background: var(--color-background);
+    background: var(--color-hover);
     color: var(--color-on-background);
     cursor: default;
   }
@@ -167,8 +252,9 @@ button {
   }
 }
 
+// On its own (in a row of a line, a table…): a smaller pill
 .input {
-  height: var(--control-height);
+  height: var(--control-height-inline);
   line-height: var(--line-height-single);
 
   // Number fields: no spin arrows (Firefox shows them permanently)
@@ -219,7 +305,9 @@ button {
   // Centred where the button of a field is (see <app-clearable>), like the other field icons
   > app-icon {
     position: absolute;
-    right: calc(var(--space-200) + (var(--field-button-size) - var(--icon-size-small)) / 2);
+    right: calc(
+      var(--field-button-right, var(--space-200)) + (var(--field-button-size) - var(--icon-size-small)) / 2
+    );
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
@@ -246,10 +334,46 @@ button {
   overflow: hidden;
   resize: none;
 
+  // One cell high: one row of text
   &--single-line {
-    min-height: var(--control-height);
-    padding-block: var(--space-200);
+    min-height: var(--control-height-inline);
+    padding-block: calc((var(--control-height-inline) - 2 * var(--stroke-border) - 1em * var(--line-height-body)) / 2);
   }
+}
+
+// Inside a field: no box (the pill is the field), one text row of a cell under the label; a
+// text area starts with two rows. Its button is on the pill (see .field)
+.field .input,
+.field .textarea {
+  padding-block: 0;
+  padding-left: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+
+  &:focus-visible {
+    box-shadow: none;
+  }
+
+  &:disabled {
+    background: transparent;
+  }
+}
+
+// Block: inline, it would sit on a line of text and add the space under the letters
+.field .input {
+  display: block;
+  height: calc(var(--control-height) / 2);
+}
+
+.field .textarea {
+  min-height: calc(2 * 1em * var(--line-height-body));
+  padding-bottom: var(--space-200);
+}
+
+.field .clearable > .input,
+.field .clearable > .textarea {
+  padding-right: var(--field-button-size);
 }
 
 // Checkbox & radio — "Checkbox Field" / "Radio Field" of the design system
@@ -322,13 +446,14 @@ button {
 // ---------------------------------------------------------------------------
 // `.is-hover` gives the hover look without the pointer (states shown in the design system page)
 
+// A round button, as high as the other controls
 .icon-button {
   flex: none;
   display: inline-grid;
   place-content: center;
   width: var(--control-height);
   height: var(--control-height);
-  border-radius: var(--radius-200);
+  border-radius: var(--radius-circle);
   color: var(--color-on-background);
   // Icons are font glyphs: an <a class="icon-button"> must not underline them
   text-decoration: none;
@@ -336,7 +461,7 @@ button {
 
   &:hover,
   &.is-hover {
-    background: var(--color-neutral);
+    background: var(--color-hover);
   }
 
   // Nothing to do (e.g. no edit to undo): faded, no hover effect
@@ -349,35 +474,51 @@ button {
     }
   }
 
+  // Dark: opens / closes a panel, adds an item
   &--primary {
-    width: calc(var(--control-height) + var(--space-100));
-    height: calc(var(--control-height) + var(--space-100));
-    background: var(--color-on-background);
-    border: var(--stroke-border) solid var(--color-on-background);
+    background: var(--color-on-background-soft);
     color: var(--color-surface);
 
     &:hover,
     &.is-hover {
-      background: var(--color-on-background-soft);
+      background: var(--color-on-background);
     }
 
     &:disabled:hover {
-      background: var(--color-on-background);
+      background: var(--color-on-background-soft);
+    }
+  }
+
+  // Grey, like the ground of the pills: secondary actions next to a field or an action (vehicle info, delete),
+  // arrow of a group
+  &--secondary {
+    background: var(--color-neutral);
+
+    &:hover,
+    &.is-hover {
+      background: var(--color-on-background-faint);
+    }
+
+    &:disabled:hover {
+      background: var(--color-neutral);
     }
   }
 }
 
 // Text buttons (dialogs, forms)
+// Text buttons: grey pills; the main action is dark
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-200);
   min-height: var(--control-height);
-  padding: var(--space-200) var(--space-400);
-  border: var(--stroke-border) solid var(--color-on-background);
+  // Width rounded up to whole cells when it has SnapToGrid (--snap-x)
+  padding: var(--space-200) calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px)) var(--space-200)
+    calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px));
+  border: 0;
   border-radius: var(--radius-200);
-  background: var(--color-surface);
+  background: var(--color-neutral);
   color: var(--color-on-background);
   line-height: var(--line-height-single);
   transition: background-color var(--transition-fast);
@@ -385,17 +526,16 @@ button {
   // No hover effect on a disabled button
   &:hover:not(:disabled),
   &.is-hover {
-    background: var(--color-neutral);
+    background: var(--color-on-background-faint);
   }
 
   &--primary {
-    border-color: var(--color-on-background);
-    background: var(--color-on-background);
+    background: var(--color-on-background-soft);
     color: var(--color-surface);
 
     &:hover:not(:disabled),
     &.is-hover {
-      background: var(--color-on-background-soft);
+      background: var(--color-on-background);
     }
   }
 
@@ -406,7 +546,6 @@ button {
 
   // Destructive action (delete)
   &--danger {
-    border-color: var(--color-error);
     background: var(--color-error);
     color: var(--color-surface);
 
@@ -423,7 +562,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: var(--space-200);
-  padding: var(--space-200);
+  padding: var(--space-200) var(--space-400);
   border-radius: var(--radius-200);
   color: var(--color-on-background);
   line-height: var(--line-height-single);
@@ -432,7 +571,7 @@ button {
   // No hover effect on a disabled button
   &:hover:not(:disabled),
   &.is-hover {
-    background: var(--color-neutral);
+    background: var(--color-hover);
   }
 
   // Faded, like the other buttons
@@ -442,17 +581,21 @@ button {
   }
 }
 
-// Main menu entry (one per page, see MainNav): title font (Bungee has a single weight, so the
-// current page is not bold)
+// Main menu entry (one per page, see MainNav): a dark pill as high as the header, in the title
+// font (Archivo Black has a single weight, so the current page is not bold)
 .pill {
   position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-200);
-  padding: var(--space-200);
+  height: var(--control-height);
+  // Width rounded up to whole cells (SnapToGrid: --snap-x)
+  padding: 0 calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px)) 0
+    calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px));
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  background: var(--color-on-background-soft);
+  color: var(--color-surface);
   font-family: var(--font-heading);
   font-size: var(--font-size-subheading);
   font-weight: var(--font-weight-regular);
@@ -463,14 +606,14 @@ button {
 
   &:hover,
   &.is-hover {
-    background: var(--color-neutral);
+    background: var(--color-on-background);
   }
 
-  // Current page: dark pill, like the selected language (EN / FR)
+  // Current page: a white pill, cut out of the dark menu
   &--active,
   &--active:hover {
-    background: var(--color-on-background);
-    color: var(--color-surface);
+    background: var(--color-surface);
+    color: var(--color-on-background);
   }
 }
 
@@ -497,7 +640,7 @@ button {
 
   &:hover,
   &.is-hover {
-    background: var(--color-neutral);
+    background: var(--color-hover);
   }
 
   &--active,
@@ -663,38 +806,41 @@ button {
   white-space: nowrap;
 }
 
-// One item of a side panel (worksheet, invoice, client): logo or icon, title, second line, date,
-// counts or a status chip. `.is-hover` gives the hover look (design system page)
+// One item of a side panel (worksheet, invoice, client): a pill as high as a control, stacked
+// on the next one; logo or icon, title, second line, date, counts or a status chip. `.is-hover`
+// gives the hover look (design system page)
 .side-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-200);
   width: 100%;
-  padding: var(--space-400);
+  min-height: var(--control-height);
+  // Two rows of text fill exactly two cells; more (badges): rounded up to whole cells
+  // (SnapToGrid: --snap-y)
+  --card-padding-block: calc((var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2);
+  padding: calc(var(--card-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
+    calc(var(--card-padding-block) + var(--snap-y-end, 0px));
   text-align: left;
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-neutral);
   border-radius: var(--radius-200);
   color: var(--color-on-background);
   transition: background-color var(--transition-fast);
 
-  // Finished (invoiced worksheet, paid invoice): light grey
-  &--done {
-    background: var(--color-background);
-  }
-
-  // The item currently displayed: white with a strong border, like a checked vehicle tile
-  // (even when it is done)
-  &--selected {
-    background: var(--color-surface);
-    border: var(--stroke-strong) solid var(--color-on-background);
-    padding: calc(var(--space-400) - var(--stroke-strong) + var(--stroke-border));
-  }
-
-  // Same hover for every card (after the states above, so it wins over them)
+  // Same hover for every card (before the selected one, which stays grey)
   &:hover,
   &.is-hover {
+    background: var(--color-hover);
+  }
+
+  // The item currently displayed: grey like the ground of the pills, its title in bold (even when it is done)
+  &--selected,
+  &--selected:hover {
     background: var(--color-neutral);
+
+    .side-card__title {
+      font-weight: var(--font-weight-strong);
+    }
   }
 }
 
@@ -705,9 +851,12 @@ button {
   flex-direction: column;
 }
 
+// On one row, cut with an ellipsis
 .side-card__title {
-  font-weight: var(--font-weight-strong);
+  overflow: hidden;
   color: var(--color-on-background);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .side-card__subtitle,
@@ -763,7 +912,7 @@ button {
   min-width: var(--badge-size);
   height: var(--badge-size);
   padding: 0 var(--space-100);
-  border-radius: var(--radius-200);
+  border-radius: var(--radius-100);
   background: var(--color-error);
   color: var(--color-surface);
   font-size: var(--font-size-small);
@@ -780,7 +929,7 @@ button {
   padding: var(--space-050) var(--space-200) var(--space-050) var(--space-100);
   border: var(--stroke-border) solid transparent;
   border-radius: var(--radius-200);
-  background: var(--color-background);
+  background: var(--color-hover);
   color: var(--color-on-background-soft);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
@@ -818,7 +967,7 @@ button {
   flex-direction: column;
   gap: var(--space-100);
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
 
   &--start {
@@ -844,7 +993,7 @@ button {
   white-space: nowrap;
 
   &:hover {
-    background: var(--color-neutral);
+    background: var(--color-hover);
   }
 
   // Current choice / page
@@ -992,7 +1141,7 @@ select.input {
   gap: var(--space-100);
   padding: var(--space-050) var(--space-200);
   border-radius: var(--radius-200);
-  background: var(--color-background);
+  background: var(--color-hover);
   font-size: var(--font-size-small);
 
   &:hover {
@@ -1000,11 +1149,18 @@ select.input {
   }
 }
 
-// Search field + a button next to it (sort, date…)
+// Search field + buttons next to it (sort, date, new…), touching; a plain button is a grey circle
 .search-row {
   display: flex;
   align-items: center;
-  gap: var(--space-200);
+
+  .icon-button:not(.icon-button--primary) {
+    background: var(--color-neutral);
+
+    &:hover {
+      background: var(--color-on-background-faint);
+    }
+  }
 
   // The search takes the free width of the row (only in a row: in a column, e.g. a form field,
   // growing would make it taller than its field and put the centred icon too low)
@@ -1013,7 +1169,10 @@ select.input {
   }
 }
 
+// A pill as high as the other controls
 .search {
+  --field-button-top: calc(var(--control-height) / 2);
+  --field-button-right: calc(var(--space-200) + var(--space-100));
   position: relative;
   // Flex, even on a <span> (e.g. inside a <label>): the field is never laid out as inline text,
   // whose line box would make the wrapper taller than the field and put the centred icon too low
@@ -1027,6 +1186,7 @@ select.input {
 
   .input {
     width: 100%;
+    height: var(--control-height);
     border-radius: var(--radius-200);
     padding-left: calc(var(--space-400) + var(--icon-size-small) + var(--space-200));
   }
@@ -1417,5 +1577,25 @@ select.input {
   from {
     opacity: 0;
     transform: translateY(calc(-1 * var(--space-100)));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// TEMPORARY: the grid of the layout behind the whole app (class show-grid on <html>, button in the
+// header next to undo), to see what is off the grid. Cells of --cell-size; circles of one cell radius centred on the
+// grid (the round ends of the pills follow them). Fixed to the window, from its top left corner,
+// at every size; the white areas let it show through
+// ---------------------------------------------------------------------------
+
+$layout-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='%23c4c4c4' stroke-width='1'><path d='M0 .5H64M0 32.5H64M.5 0V64M32.5 0V64'/><circle cx='32' cy='32' r='32'/><circle cx='0' cy='32' r='32'/><circle cx='64' cy='32' r='32'/><circle cx='32' cy='0' r='32'/><circle cx='32' cy='64' r='32'/></g></svg>");
+
+html.show-grid {
+  body,
+  .work-area,
+  app-vehicle-sidebar,
+  app-transcript-panel,
+  .panel,
+  .panel__head {
+    background: var(--color-surface) $layout-grid 0 0 / calc(2 * var(--cell-size)) fixed;
   }
 }

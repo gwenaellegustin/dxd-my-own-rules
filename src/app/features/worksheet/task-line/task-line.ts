@@ -20,6 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../../shared/icon/icon';
 import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
 import { Clearable } from '../../../shared/clearable/clearable';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { LineField, TemplateLine } from '../../../core/models/worksheet-template.model';
 import { LineFieldValue, LineState, hasLineValues } from '../../../core/models/worksheet.model';
 
@@ -56,6 +57,8 @@ const REVEAL_WINDOW = 800;
   templateUrl: './task-line.html',
   styleUrl: './task-line.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // As high as a whole number of grid cells
+  hostDirectives: [SnapToGrid],
   host: {
     '[class.line--planned]': 'state().planned && !state().done',
     '[class.line--done]': 'state().done',

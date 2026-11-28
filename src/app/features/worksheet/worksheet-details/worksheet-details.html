@@ -1,11 +1,9 @@
 @let ws = worksheet();
 
-<!-- Left column: the page's actions (projected, aligned with the fields), then the fields -->
+<!-- Left column: the fields, pills touching each other -->
 <div class="main">
-  <ng-content select="[actions]" />
-
   <div class="fields">
-    <label class="field" data-area="client">
+    <label class="field" appSnap data-area="client">
       <span class="field__label">{{ 'worksheet.client' | translate }}</span>
       <app-combobox
         [value]="ws.client"
@@ -16,7 +14,7 @@
     </label>
 
     <div class="field-row">
-      <label class="field" data-area="vehicle">
+      <label class="field" appSnap data-area="vehicle">
         <span class="field__label">{{ 'worksheet.vehicle' | translate }}</span>
         <app-combobox
           [value]="ws.vehicle"
@@ -27,7 +25,7 @@
       </label>
       <button
         type="button"
-        class="icon-button icon-button--primary registration-button"
+        class="icon-button icon-button--secondary registration-button"
         aria-haspopup="dialog"
         [attr.aria-label]="'registration.open' | translate"
         [attr.title]="'registration.open' | translate"
@@ -48,7 +46,7 @@
       />
     }
 
-    <label class="field" data-area="date">
+    <label class="field" appSnap data-area="date">
       <span class="field__label">{{ 'worksheet.date' | translate }}</span>
       <span class="date-field date-field--full">
         <input class="input" type="date" [disabled]="locked()" [value]="ws.date ?? ''" (change)="update('date', $event)" />
@@ -56,21 +54,21 @@
       </span>
     </label>
 
-    <label class="field" data-area="kilometers">
+    <label class="field" appSnap data-area="kilometers">
       <span class="field__label">{{ 'worksheet.kilometers' | translate }}</span>
       <app-clearable>
         <input #clearTarget class="input" type="text" inputmode="numeric" [disabled]="locked()" [value]="ws.kilometers" (input)="update('kilometers', $event)" />
       </app-clearable>
     </label>
 
-    <label class="field" data-area="hours">
+    <label class="field" appSnap data-area="hours">
       <span class="field__label">{{ 'worksheet.hours' | translate }}</span>
       <app-clearable>
         <textarea #clearTarget class="textarea" appAutoGrow appBulletList [disabled]="locked()" [value]="ws.hours" (input)="update('hours', $event)"></textarea>
       </app-clearable>
     </label>
 
-    <label class="field" data-area="comments">
+    <label class="field" appSnap data-area="comments">
       <span class="field__label">{{ 'worksheet.comments' | translate }}</span>
       <app-clearable>
         <textarea #clearTarget class="textarea" appAutoGrow appBulletList [disabled]="locked()" [value]="ws.comments" (input)="update('comments', $event)"></textarea>
@@ -79,6 +77,10 @@
 
   </div>
 </div>
+
+<!-- Right column: the page's actions (projected), then the damage diagram -->
+<div class="aside">
+<ng-content select="[actions]" />
 
 <figure class="damage">
   <div
@@ -119,3 +121,4 @@
     }
   </figcaption>
 </figure>
+</div>

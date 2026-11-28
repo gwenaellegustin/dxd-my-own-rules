@@ -1,19 +1,23 @@
 // ---------------------------------------------------------------------------
 // Design tokens — single source of truth for the visual language.
 //
-// Retro / brutalist look: grey page, white elements outlined in black, slightly
-// rounded corners, Bungee titles and DM Sans text. Every component reads these
-// variables, none hard-codes them.
+// Metaball look: everything sits on a grid of cells of about 32px (fitted to the window
+// width, see GridService). Controls are pills two cells high, rounded by one cell, that
+// touch each other; a group of them sits on a grey ground that fills the gaps between
+// their round ends, its own outer corners round too. Dark pills for the main menu,
+// Archivo Black titles and DM Sans text. Every component reads these variables, none
+// hard-codes them.
 // ---------------------------------------------------------------------------
 
 :root {
   // ---- Colors: neutrals ---------------------------------------------------
-  --color-background: #ebebeb; // every background area (page, panels, groups), chips, read-only fields, done cards and rows
-  --color-on-background: #000000; // text, icons, outlines, dark buttons, focus ring
-  --color-on-background-soft: #3a3a3a; // secondary text, hover of dark buttons
-  --color-on-background-faint: #9e9e9e; // placeholders
-  --color-surface: #ffffff; // elements (cards, panels, header, dialogs), text on dark buttons
-  --color-neutral: #cfcfcf; // grey background: hover, selected item, notices, scrollbar thumb; dividers inside an element
+  --color-background: #ffffff; // every background area (page, panels, groups), chips, done cards and rows
+  --color-on-background: #000000; // text, icons, focus ring
+  --color-on-background-soft: #3a3a3a; // dark pills and buttons (main menu, main actions), secondary text
+  --color-on-background-faint: #9e9e9e; // placeholders, labels inside a field, border of fields and lines
+  --color-surface: #ffffff; // elements (cards, fields, lines, dialogs), text on dark buttons
+  --color-neutral: #cfcfcf; // grey ground under a group of pills, grey buttons, selected item, border of cards, scrollbar thumb
+  --color-hover: color-mix(in srgb, var(--color-neutral) 45%, var(--color-surface)); // hover of white elements, read-only fields
 
   // ---- Colors: status -----------------------------------------------------
   // Info = planned line, open invoice; success = done line, paid invoice; error = problems,
@@ -38,8 +42,8 @@
 
   // ---- Typography ---------------------------------------------------------
   --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  // Titles and main menu. Bungee only exists in capitals and in one weight (regular)
-  --font-heading: 'Bungee', 'DM Sans', system-ui, sans-serif;
+  // Titles and main menu. Archivo Black only exists in one weight (regular)
+  --font-heading: 'Archivo Black', 'DM Sans', system-ui, sans-serif;
 
   --font-size-small: 14px;
   --font-size-medium: 16px;
@@ -50,7 +54,7 @@
   --font-weight-strong: 600;
 
   --line-height-single: 1;
-  --line-height-body: 1.4;
+  --line-height-body: 1.375; // 22px at 16px: whole pixels, so heights add up exactly on the grid
   --line-height-heading: 1.2;
 
   // ---- Spacing scale ------------------------------------------------------
@@ -59,13 +63,13 @@
   --space-100: 4px; // cannot be split: an icon and its text
   --space-200: 8px; // grouped elements: label and field, items of a list, inside controls
   --space-400: 16px; // same area: padding of cards, panels, dialogs; blocks of an area
-  --space-800: 32px; // separate areas: sections of a page, columns of a layout
+  --space-800: var(--cell-size); // separate areas: sections of a page, columns of a layout (one grid cell)
 
   // ---- Radius -------------------------------------------------------------
-  // Slightly rounded corners everywhere, like the Bungee titles; only real circles (radio
-  // buttons, logo) are round
-  --radius-100: 2px; // small parts inside a control (checkbox, switch option, list option)
-  --radius-200: 4px; // default: cards, fields, buttons, chips, menus, dialogs, images, chat bubbles
+  // Pills: everything is rounded by one cell of the grid (half the height of a control), so
+  // two pills side by side meet on round ends; only the small marks inside a control are square
+  --radius-100: 2px; // small parts inside a control (checkbox, notification badge)
+  --radius-200: var(--cell-size); // default: cards, fields, buttons, chips, menus, dialogs, images, chat bubbles
   --radius-circle: 50%;
 
   // ---- Strokes ------------------------------------------------------------
@@ -80,7 +84,14 @@
   --icon-size-large: 24px; // alone in a main (black) icon button
   --icon-size-xlarge: 32px; // stands for the item: vehicle logo, client card, photo to add
 
-  --control-height: 40px;
+  // The cell of the layout grid: every size and position is a whole number of cells (the column
+  // of the pages, the panels; the elements keep to it, see SnapToGrid). --grid-cell is the size
+  // wanted; the cell used, --cell-size, is fitted so the window is a whole number of cells wide
+  // (GridService sets --grid-cell-fit)
+  --grid-cell: 32px;
+  --cell-size: var(--grid-cell-fit, var(--grid-cell));
+  --control-height: calc(2 * var(--cell-size)); // two cells: buttons, icon buttons, fields, search, menu, cards, lines
+  --control-height-inline: var(--cell-size); // one cell: a field inside a row (text of a line, quantity, invoice tables)
   --control-width-small: 120px;
   --control-width-medium: 200px;
   --control-width-quantity: 72px;
@@ -92,19 +103,19 @@
   --avatar-size: 32px;
 
   // ---- Layout -------------------------------------------------------------
-  --header-height: 64px;
+  --header-height: var(--control-height);
   // Empty space under the content of every page (not the side panels), the height of the header
   --page-bottom-space: var(--header-height);
   // Content of every page at most this wide (without its padding), centred in the work area; an
   // invoice sheet is exactly this wide
-  --page-max-width: 880px;
-  --panel-width: 300px; // side panels when open (left sidebar, transcript, tokens)
-  --rail-width: 76px; // side panels when collapsed
+  --page-max-width: calc(28 * var(--cell-size));
+  --panel-width: calc(10 * var(--cell-size)); // side panels when open (left sidebar, transcript, tokens)
+  --rail-width: var(--control-height); // side panels when collapsed: one button wide
   // Width of a side panel chosen by dragging its inner edge (desktop only)
-  --panel-min-width: 260px;
-  --panel-max-width: 640px;
+  --panel-min-width: calc(8 * var(--cell-size));
+  --panel-max-width: calc(20 * var(--cell-size));
   --resize-handle-width: 8px;
-  --damage-diagram-width: 350px; // max width of the car damage diagram
+  --damage-diagram-width: calc(10 * var(--cell-size)); // the car damage diagram, with the actions of the page above it
   --dialog-width: 600px;
   --dialog-width-wide: 1024px; // dialogs showing a document (registration)
   // Height of everything around the document in the Vehicle info dialog (title, vehicle fields, note, button,
@@ -128,7 +139,7 @@
   --registration-zoom: 2.5;
 
   // ---- Elevation & motion (not in the design system page for now) ---------
-  --shadow-panel-head: 0 2px 6px rgb(0 0 0 / 0.2); // under the head of the side panels (the list scrolls under it)
+  --shadow-panel-head: none; // under the head of the side panels (flat: the list scrolls under it)
   --overlay-backdrop: rgb(0 0 0 / 0.32);
   --transition-fast: 120ms ease; // hover, open / close
   --transition-panel: 200ms ease-out; // a side panel or a dialog opened (and the backdrop behind it)
