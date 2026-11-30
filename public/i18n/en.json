@@ -506,7 +506,7 @@
       "radius-300": "Containers: cards, lines, tiles, menus, dialogs, images, the invoice.",
       "radius-pill": "Capsules: chips, badges, search fields, days of the transcript, scrollbar thumb.",
       "radius-circle": "Real circles: radio buttons, company logo.",
-      "corner-cut": "Broken corners of the menus (pills of the pages, dropdown menus): length of the diagonal cut along each side.",
+      "corner-cut": "Broken corners of the menus (pills of the pages, dropdown menus) and of the buttons: length of the diagonal cut along each side.",
       "corner-cut-shape": "Corners of every rounded element (fields, buttons, cards, lines, chips, dialogs): all four cut on the diagonal across their radius, with this shape (0: straight, 1: round; a little above 0: straight with soft folds, like the menu).",
       "stroke-border": "Outline of every element and field.",
       "stroke-strong": "Focus ring, selected card, active tab, element shown from a transcript change, resize handle, drop area (dashed).",

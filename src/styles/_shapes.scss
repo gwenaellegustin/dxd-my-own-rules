@@ -128,6 +128,38 @@ $_k: math.div(1, math.sqrt(2));
   }
 }
 
+// ---- Flag cloth ---------------------------------------------------------------
+// Small badges: a flag in the wind. Straight on the left (the pole), the top and bottom edges ripple
+// together (one wave across, $wave high), the folds lit on the crests and darker in the hollows.
+// The wave is in % of the width, so it follows a wider badge (two digits). Browsers without
+// shape(): a capsule.
+@mixin flag-cloth($color, $wave: 2px) {
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    #{$color} 0%,
+    color-mix(in srgb, #{$color} 78%, white) 25%,
+    #{$color} 50%,
+    color-mix(in srgb, #{$color} 78%, black) 75%,
+    #{$color} 100%
+  );
+
+  @supports (clip-path: shape(from 0 0, line to 100% 0)) {
+    border-radius: 0;
+    // Each edge: two quadratic curves; their controls 2 × $wave apart give a crest at a quarter of
+    // the width and a hollow at three quarters, $wave above and under the middle line
+    clip-path: shape(
+      from 0 #{$wave},
+      curve to 50% #{$wave} with 25% calc(-1 * #{$wave}),
+      curve to 100% #{$wave} with 75% calc(3 * #{$wave}),
+      line to 100% calc(100% - #{$wave}),
+      curve to 50% calc(100% - #{$wave}) with 75% calc(100% + #{$wave}),
+      curve to 0 calc(100% - #{$wave}) with 25% calc(100% - 3 * #{$wave}),
+      close
+    );
+  }
+}
+
 // ---- Liquid joins -----------------------------------------------------------
 // A tab standing on a rule of the same colour, its feet joined to the rule by concave curves, like
 // a drop flowing into it. On the tab (position: relative); its two pseudo-elements draw the feet.
