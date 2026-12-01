@@ -22,21 +22,26 @@
 }
 
 // Pills touching each other (the two of a row as high as each other), on a grey ground that fills
-// the gaps between their round ends inside the grid; on the left it joins the band of the page. The
-// gaps on the top, right and bottom edges stay open (like the menu): the ground is one cell in from
-// them. Under it, the white space rounds into the band (hollow quarter circle of one cell)
+// the gaps between their round ends inside the grid. The gaps on the edges stay open (like the
+// menu): the ground is one cell in from them. With the band of the page, on the left the ground
+// joins it, and under it the white space rounds into the band (hollow quarter circle of one cell)
 .fields {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   // Columns on the grid: the first one a whole number of cells, the second the rest
   grid-template-columns: round(down, 50%, var(--cell-size)) minmax(0, 1fr);
-  background:
-    linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100% no-repeat,
-    linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
-      calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
+    calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
 
-  &::after {
+  :host(.with-band) & {
+    background:
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100% no-repeat,
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+        calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+  }
+
+  :host(.with-band) &::after {
     content: '';
     position: absolute;
     top: calc(100% - 1px);

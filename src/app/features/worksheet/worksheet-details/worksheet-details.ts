@@ -30,11 +30,14 @@ interface DamageLegend {
   // As high as a whole number of grid cells (fields or diagram, the taller), so the sections
   // under it stay on the grid
   hostDirectives: [SnapToGrid],
+  host: { '[class.with-band]': 'band()' },
 })
 export class WorksheetDetails {
   protected readonly clients = inject(ClientService);
 
   readonly worksheet = input.required<Worksheet>();
+  /** The grey band of the page on the left (side panel open): the ground of the fields joins it */
+  readonly band = input(true);
   readonly fieldChange = output<Partial<Pick<Worksheet, EditableField>>>();
   readonly damageAdd = output<Damage>();
   readonly damageRemove = output<number>();

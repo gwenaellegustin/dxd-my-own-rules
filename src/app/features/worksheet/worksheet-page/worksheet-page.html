@@ -15,9 +15,10 @@
 
   @for (ws of displayed(); track ws.id) {
     <!-- Fields, tabs and lines touch each other and the grey band on the left -->
-    <div class="work-area__content">
+    <div class="work-area__content" [class.work-area__content--band]="layout.sidebarOpen()" #content>
       <app-worksheet-details
         [worksheet]="ws"
+        [band]="layout.sidebarOpen()"
         (fieldChange)="updateWorksheet(ws.id, $event)"
         (damageAdd)="store.addDamage(ws.id, $event)"
         (damageRemove)="store.removeDamage(ws.id, $event)"
