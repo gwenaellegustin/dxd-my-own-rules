@@ -56,9 +56,10 @@ src/
   apply the final colors, components never hard-code values.
 - **Metaball look** — everything sits on a grid of cells of about 32px, fitted to the window
   width (`--cell-size`, `GridService`). Controls are pills two cells high, rounded by one cell,
-  that touch each other; a group of them sits on a grey ground filling the gaps between their
-  round ends. Sizes that depend on the content are rounded up to whole cells by the `appSnap`
-  directive (`shared/snap-to-grid/`).
+  that touch each other; a group of them sits on a ground filling the gaps between their round
+  ends, above and below, and is rounded at its ends — except in a corner of the window, where it
+  is joined to the corner. Sizes that depend on the content are rounded up to whole cells by the
+  `appSnap` directive (`shared/snap-to-grid/`).
 - **Menus**: the `appDropdown` directive (`shared/dropdown/`) opens / closes a menu (outside click,
   Escape); style it with the global `.dropdown-menu` classes.
 - **Preferences** (language, transcript width) are saved in the browser with `readPreference` /

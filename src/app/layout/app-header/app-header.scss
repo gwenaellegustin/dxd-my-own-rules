@@ -60,13 +60,15 @@
   flex-wrap: nowrap;
 }
 
-// The logo in a grey circle, in the top right corner (the transcript button joins it from under)
+// The logo in a grey circle, in the top right corner of the window: joined to it (square
+// corner); the transcript button joins it from under
 .account__trigger {
   display: grid;
   place-content: center;
   width: var(--control-height);
   height: var(--control-height);
   border-radius: var(--radius-circle);
+  border-top-right-radius: 0;
   background: var(--color-neutral);
   transition: background-color var(--transition-fast);
 

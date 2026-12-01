@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -49,5 +60,45 @@ export class MainNav {
   /** Page shown on the mobile menu button */
   protected readonly current = computed(() => this.items.find((item) => this.url().startsWith(item.path)));
 
+  private readonly pills = viewChild<ElementRef<HTMLElement>>('pills');
+  private readonly currentPill = viewChild<ElementRef<HTMLElement>>('marker');
 
+  constructor() {
+    // Another page: the white pill flows to it
+    afterRenderEffect(() => {
+      this.current();
+      untracked(() => this.placeCurrent(true));
+    });
+    // Pills resized (fonts loaded, other language): it follows at once
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const pills = this.pills()?.nativeElement;
+      if (!pills) return;
+      const observer = new ResizeObserver(() => this.placeCurrent(false));
+      observer.observe(pills);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  /** The white pill under the link of the current page (none for a page out of the menu) */
+  private placeCurrent(animate: boolean): void {
+    const pills = this.pills()?.nativeElement;
+    const marker = this.currentPill()?.nativeElement;
+    if (!pills || !marker) return;
+    const current = this.current();
+    const index = current ? this.items.indexOf(current) : -1;
+    const link = index >= 0 ? pills.querySelectorAll<HTMLElement>('a.pill')[index] : undefined;
+    marker.classList.toggle('pills__current--none', !link);
+    if (!link) return;
+    const left = link.offsetLeft;
+    const right = left + link.offsetWidth;
+    const previous = parseFloat(marker.style.getPropertyValue('--current-left'));
+    const moves = animate && !Number.isNaN(previous) && Math.abs(previous - left) > 0.5;
+    // Before the new edges, in the same frame: they take the transitions of the direction
+    marker.classList.toggle('pills__current--forward', moves && left > previous);
+    marker.classList.toggle('pills__current--backward', moves && left < previous);
+    marker.classList.toggle('pills__current--first', index === 0);
+    marker.style.setProperty('--current-left', `${left}px`);
+    marker.style.setProperty('--current-right', `${right}px`);
+  }
 }

@@ -11,37 +11,101 @@
   @include bp.mobile {
     flex: 1;
   }
-
-  // The menu hangs from the top of the window: a dark band behind the top half of the pills,
-  // from the middle of the first round end to the middle of the round end of back / forward
-  // (the current page, white, shows it in its top corners)
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: calc(var(--control-height) / 2);
-    right: calc(var(--control-height) / -2);
-    z-index: -1;
-    height: 50%;
-    background: var(--color-on-background-soft);
-
-    @include bp.mobile {
-      display: none;
-    }
-  }
 }
 
-// Pills side by side, touching (the gap between their round ends stays open below the band)
+// The pages are one group: the pills side by side, touching, on one dark ground with round ends,
+// except in the corner of the window, where it is joined to it (square corner)
 .pills {
+  position: relative;
   min-width: 0;
   display: flex;
   align-items: center;
+  border-radius: 0 var(--radius-200) var(--radius-200);
+  background: var(--color-on-background-soft);
   // Narrow tablets: the pills scroll sideways instead of wrapping
   overflow-x: auto;
   scrollbar-width: none;
 
   @include bp.mobile {
     display: none;
+  }
+
+  // The links show the ground (darker on hover), in white; the current page is shown by the
+  // white pill over them
+  > .pill {
+    background: transparent;
+
+    &:hover {
+      background: var(--color-on-background);
+    }
+
+    &--active,
+    &--active:hover {
+      color: var(--color-surface);
+    }
+
+    &:first-of-type {
+      border-top-left-radius: 0;
+    }
+  }
+}
+
+// The current page, a white pill over the links (MainNav.placeCurrent), letting the clicks
+// through. Going to another page, it flows like a drop: its front edge goes first, the back one
+// follows, so it stretches, then gathers on the new page. None for a page out of the menu
+// (settings)
+.pills__current {
+  position: absolute;
+  top: 0;
+  left: var(--current-left);
+  z-index: 1;
+  width: calc(var(--current-right) - var(--current-left));
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-200);
+  background: var(--color-surface);
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+
+  &--first {
+    border-top-left-radius: 0;
+  }
+
+  &--none {
+    opacity: 0;
+  }
+
+  &--forward {
+    transition:
+      --current-right 300ms cubic-bezier(0.3, 0, 0.2, 1),
+      --current-left 420ms cubic-bezier(0.6, 0, 0.2, 1) 60ms,
+      border-top-left-radius 200ms ease,
+      opacity var(--transition-fast);
+  }
+
+  &--backward {
+    transition:
+      --current-left 300ms cubic-bezier(0.3, 0, 0.2, 1),
+      --current-right 420ms cubic-bezier(0.6, 0, 0.2, 1) 60ms,
+      border-top-left-radius 200ms ease,
+      opacity var(--transition-fast);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
+}
+
+// The names of the pages, in dark, each one over its link (the white pill shows the ones it is on)
+.pills__names {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--current-left));
+  display: flex;
+
+  .pill {
+    background: transparent;
+    color: var(--color-on-background);
   }
 }
 

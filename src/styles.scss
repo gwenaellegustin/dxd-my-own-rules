@@ -49,6 +49,20 @@
   initial-value: 0px;
 }
 
+// Edges of the current page in the menu (MainNav), animated one after the other; the names it
+// holds follow its left edge (inherited)
+@property --current-left {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --current-right {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 // Desktop width for TypeScript (core/utils/breakpoints.ts), from the single scale of
 // _breakpoints.scss. On <html>, not :root, so the design system page does not list it as a token
 html {
