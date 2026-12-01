@@ -29,6 +29,13 @@
       color: var(--color-on-background);
     }
   }
+
+  // Keyboard focus inside the card: once shown, the card is joined to the changed element by a
+  // fluid link, a ring outside would split them
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--stroke-strong) var(--color-on-background);
+  }
 }
 
 .change__head {

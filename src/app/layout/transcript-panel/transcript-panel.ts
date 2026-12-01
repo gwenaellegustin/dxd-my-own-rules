@@ -61,8 +61,9 @@ export class TranscriptPanel {
 
   protected readonly query = signal('');
 
-  protected show(change: TranscriptChange): void {
-    this.highlight.show(change.target, change.area);
+  /** Opens the changed element, joined to the card of the change */
+  protected show(change: TranscriptChange, card: HTMLElement): void {
+    this.highlight.show(change.target, change.area, card);
   }
 
   /** Only the messages of this day (yyyy-MM-dd), chosen with the calendar button */

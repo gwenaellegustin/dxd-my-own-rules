@@ -18,9 +18,8 @@
         <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
       </button>
 
-      <!-- Search and buttons side by side. The first card shown: its grey rises under the last button
-           (the list would cut it) -->
-      <div class="search-row" [class.search-row--joined]="firstSelected() && listAtTop()">
+      <!-- Search and buttons side by side -->
+      <div class="search-row">
       <div class="search">
         <app-clearable>
           <input
@@ -84,7 +83,7 @@
       </div>
     </div>
 
-    <div class="panel__scroll" (scroll)="listAtTop.set($any($event.target).scrollTop === 0)">
+    <div class="panel__scroll">
       @for (group of visibleGroups(); track group.id) {
         <!-- The cards touch each other, under the title tab -->
         <section class="group">

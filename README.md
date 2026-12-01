@@ -60,6 +60,12 @@ src/
   ends, above and below, and is rounded at its ends — except in a corner of the window, where it
   is joined to the corner. Sizes that depend on the content are rounded up to whole cells by the
   `appSnap` directive (`shared/snap-to-grid/`).
+- **Fluid links** — the card shown in the side panel and the element shown from a transcript
+  change are joined to what they open like two drops (`FluidLinkService`, drawn by
+  `<app-fluid-links>` over the page): their ends stretch out, merge into a neck, and part again.
+  The card of the side panel stays joined to the band of the worksheet while they scroll; the
+  element shown from the transcript lets go as soon as the worksheet or the transcript scrolls.
+  In the menu, the white pill of the current page flows from one page to the other the same way.
 - **Menus**: the `appDropdown` directive (`shared/dropdown/`) opens / closes a menu (outside click,
   Escape); style it with the global `.dropdown-menu` classes.
 - **Preferences** (language, transcript width) are saved in the browser with `readPreference` /

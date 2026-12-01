@@ -117,14 +117,6 @@ export class VehicleSidebar {
       .filter((group) => group.cards.length > 0);
   });
 
-  /** The card shown is the first of the list: it joins the band under the search row */
-  protected readonly firstSelected = computed(() => {
-    const first = this.visibleGroups()[0];
-    return !!first?.expanded && first.cards[0]?.id === this.selectedId();
-  });
-  /** The list is scrolled to its top (the first card right under the search row) */
-  protected readonly listAtTop = signal(true);
-
   protected toggleGroup(id: string, expanded: boolean): void {
     this.toggled.update((toggled) => ({ ...toggled, [id]: !expanded }));
   }

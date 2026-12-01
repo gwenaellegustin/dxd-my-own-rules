@@ -26,7 +26,8 @@ export class TranscriptChangeCard {
   private readonly rollback = inject(TranscriptRollbackService);
 
   readonly change = input.required<TranscriptChange>();
-  readonly show = output<void>();
+  /** Clicked: the card (the changed element is joined to it) */
+  readonly show = output<HTMLElement>();
 
   /** Applied / rolled back… (null: no rollback button) */
   protected readonly state = computed<ChangeState | null>(() => this.rollback.state(this.change()));

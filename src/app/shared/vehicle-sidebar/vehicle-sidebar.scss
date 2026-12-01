@@ -4,30 +4,11 @@
 
 // Search and buttons: pills side by side, touching (global .search-row)
 .search-row {
-  position: relative;
   gap: 0;
-
-  // The first card shown: the hollow quarter circle above it (see .side-card--selected), under the
-  // round end of the last button. The hollow corners overlap what they join by 1px: no light seam
-  // between them at fractional sizes
-  &--joined::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    width: var(--cell-size);
-    height: calc(var(--cell-size) + 1px);
-    background: radial-gradient(
-      circle at 0 0,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
-    pointer-events: none;
-  }
 }
 
 // Groups one under the other; in a group the cards touch each other. No scrollbar (wheel, touch,
-// keyboard): it would keep the cards from touching the grey band of the page
+// keyboard): the cards reach the edge of the panel, where the card shown is joined to the page
 .panel__scroll {
   display: flex;
   flex-direction: column;
@@ -111,42 +92,4 @@
 
 .sort__check--hidden {
   visibility: hidden;
-}
-
-// The cards: global .side-card (styles.scss), also shown in the design system page. The card shown
-// links to the content: square on the right, its grey flows into the band of the page, rising and
-// falling into it in a hollow quarter circle of one cell above and under it (along the round end
-// of the card next to it)
-.side-card--selected {
-  position: relative;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    right: calc(-1 * var(--stroke-border));
-    width: var(--cell-size);
-    height: calc(var(--cell-size) + 1px);
-    pointer-events: none;
-  }
-
-  &::before {
-    bottom: calc(100% - 1px);
-    background: radial-gradient(
-      circle at 0 0,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
-  }
-
-  &::after {
-    top: calc(100% - 1px);
-    background: radial-gradient(
-      circle at 0 100%,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
-  }
 }

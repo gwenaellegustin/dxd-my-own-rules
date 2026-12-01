@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { WorksheetStore } from '../../../core/services/worksheet.store';
@@ -16,6 +28,8 @@ import { CarryOverDialog, CarryOverGroup, CarryOverResult } from '../carry-over-
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carried-over-dialog/carried-over-dialog';
+import { isDesktop } from '../../../core/utils/breakpoints';
+import { FluidLinkService, LinkBox } from '../../../core/services/fluid-link.service';
 
 @Component({
   selector: 'app-worksheet-page',
@@ -42,6 +56,9 @@ export class WorksheetPage {
   private readonly invoices = inject(InvoiceStore);
   private readonly clients = inject(ClientService);
   private readonly layout = viewChild.required(PanelsLayout);
+  private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly links = inject(FluidLinkService);
 
   /** Route parameter `:id` (bound via withComponentInputBinding) */
   readonly id = input<string>();
@@ -97,6 +114,14 @@ export class WorksheetPage {
     // Hourly rates are needed to create an invoice
     this.invoices.load();
 
+    // The card shown joins the band of the worksheet: when shown, when the side panel opens
+    const cardId = computed(() => this.worksheet()?.id);
+    effect(() => {
+      void [cardId(), this.layout().sidebarOpen(), this.content()];
+      untracked(() => this.joinCard());
+    });
+    inject(DestroyRef).onDestroy(() => this.links.disconnect('card'));
+
     // Without a valid id, show the first open worksheet
     effect(() => {
       if (!this.store.loaded() || this.worksheet()) return;
@@ -108,6 +133,26 @@ export class WorksheetPage {
   protected select(id: string): void {
     this.router.navigate(['/worksheets', id]);
     this.layout().closeSidebarOnSmallScreens();
+    // Also the card already shown: joined again
+    this.joinCard();
+  }
+
+  /**
+   * The card shown in the side panel joined to the band of the worksheet by a fluid link
+   * (FluidLinkService), which follows them when the panel or the worksheet scrolls. Desktop only:
+   * below, the open panel covers the work area
+   */
+  private joinCard(): void {
+    // Once rendered (the card shown, the band)
+    requestAnimationFrame(() => {
+      const card = this.host.querySelector<HTMLElement>('.side-card--selected');
+      const content = this.content()?.nativeElement;
+      if (!card || !content || !this.layout().sidebarOpen() || !isDesktop()) {
+        this.links.disconnect('card');
+        return;
+      }
+      this.links.connect('card', { element: card }, { element: content, box: () => bandBox(content) }, { follow: true });
+    });
   }
 
   protected create(): void {
@@ -283,4 +328,22 @@ export class WorksheetPage {
 function carryOverRef(itemKey: string): CarryOverRef {
   const slash = itemKey.lastIndexOf('/');
   return { sourceId: itemKey.slice(0, slash), key: itemKey.slice(slash + 1) };
+}
+
+/**
+ * The grey band on the left of the column (.work-area__content--band::before): the last cell of
+ * the space on the left, from the top padding to the bottom padding, its left corners round
+ */
+function bandBox(content: HTMLElement): LinkBox {
+  const rect = content.getBoundingClientRect();
+  const style = getComputedStyle(content);
+  const cell = parseFloat(style.getPropertyValue('--cell-size'));
+  const right = rect.left + parseFloat(style.paddingLeft);
+  return {
+    left: right - cell,
+    right,
+    top: rect.top + parseFloat(style.paddingTop),
+    bottom: rect.bottom - parseFloat(style.paddingBottom),
+    radii: [cell, 0, 0, cell],
+  };
 }

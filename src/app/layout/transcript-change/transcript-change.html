@@ -7,7 +7,7 @@
   [class.change--done]="status() === 'done'"
   [class.change--rolled-back]="rollbackState === 'rolled-back'"
   [class.change--with-rollback]="!!rollbackState"
-  (click)="show.emit()"
+  (click)="show.emit($any($event.currentTarget))"
 >
   <span class="change__head">
     <app-icon [name]="targetIcon()" size="small" />
