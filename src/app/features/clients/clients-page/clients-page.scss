@@ -52,6 +52,11 @@
   grid-column: 1 / -1;
 }
 
+// A checkbox next to the fields, centred on their height
+.client-fields__check {
+  align-self: center;
+}
+
 .client-fields__double {
   grid-column: span 2;
 

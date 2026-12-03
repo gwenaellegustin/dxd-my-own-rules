@@ -61,6 +61,20 @@
   }
 }
 
+// The client and, before the name, the red dot of a client who pays cash
+.client-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+
+  // Its arrow and list stay placed on the field, as when it is right in it (see .field)
+  app-combobox {
+    position: static;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 // Field + round button (vehicle → vehicle info), touching
 .field-row {
   display: flex;

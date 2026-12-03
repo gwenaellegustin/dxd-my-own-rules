@@ -45,6 +45,7 @@
   },
   "worksheet": {
     "client": "Client",
+    "cashPayment": "Pays cash",
     "vehicle": "Vehicle",
     "date": "Date",
     "kilometers": "Kilometers",
@@ -290,6 +291,7 @@
     "postcode": "Postcode",
     "city": "City",
     "rate": "Hourly rate",
+    "cashPayment": "Cash payment",
     "vehicleActions": "Actions of the vehicle",
     "createWorksheet": "Create a worksheet",
     "archiveVehicle": "Archive the vehicle",

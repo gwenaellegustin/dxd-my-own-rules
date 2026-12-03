@@ -30,6 +30,8 @@ export interface Client {
   address: Address;
   /** Hourly rate used for its invoices (id of a `company.json` hourly rate) */
   rateId: string;
+  /** Pays cash (no invoice sent to pay later): flagged on its worksheets */
+  cashPayment?: boolean;
   /** Vehicles known for this client */
   vehicles: Vehicle[];
   /**
@@ -39,5 +41,5 @@ export interface Client {
   archived?: boolean;
 }
 
-export type ClientChanges = Partial<Pick<Client, 'name' | 'address' | 'rateId'>>;
+export type ClientChanges = Partial<Pick<Client, 'name' | 'address' | 'rateId' | 'cashPayment'>>;
 export type VehicleChanges = Partial<Omit<Vehicle, 'id'>>;

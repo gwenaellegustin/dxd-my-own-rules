@@ -45,6 +45,7 @@
   },
   "worksheet": {
     "client": "Client",
+    "cashPayment": "Paie comptant",
     "vehicle": "Véhicule",
     "date": "Date",
     "kilometers": "Kilomètres",
@@ -282,6 +283,7 @@
     "postcode": "NPA",
     "city": "Localité",
     "rate": "Tarif horaire",
+    "cashPayment": "Paiement comptant",
     "vehicleActions": "Actions du véhicule",
     "createWorksheet": "Créer une fiche",
     "archiveVehicle": "Archiver le véhicule",

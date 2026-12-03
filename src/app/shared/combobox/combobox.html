@@ -39,7 +39,12 @@
         (mousedown)="$event.preventDefault()"
         (click)="select(option)"
       >
-        {{ option }}
+        <span class="combobox__label">
+          @if (marked().includes(option)) {
+            <span class="flag-dot" role="img" [attr.aria-label]="markedLabel()" [attr.title]="markedLabel()"></span>
+          }
+          {{ option }}
+        </span>
         @if (option === value()) {
           <app-icon name="check" size="small" />
         }

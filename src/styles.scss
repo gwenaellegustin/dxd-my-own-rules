@@ -1033,6 +1033,16 @@ html .is-highlighted {
   box-shadow: inset 0 0 0 var(--stroke-border) var(--color-on-background);
 }
 
+// Small red dot before a name: something to keep in mind about it (a client who pays cash, on
+// the worksheet and in the list of clients)
+.flag-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-circle);
+  background: var(--color-error);
+}
+
 // Red notification badge: something needs an answer (transcript)
 .problem-badge {
   display: inline-flex;

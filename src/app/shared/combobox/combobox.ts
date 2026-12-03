@@ -20,6 +20,9 @@ let nextId = 0;
 export class Combobox {
   readonly value = input('');
   readonly options = input<string[]>([]);
+  /** Options shown with a small red dot (e.g. clients who pay cash), and what the dot means */
+  readonly marked = input<readonly string[]>([]);
+  readonly markedLabel = input('');
   readonly disabled = input(false);
   readonly valueChange = output<string>();
 

@@ -55,7 +55,7 @@
           }
         </div>
         <div class="client-fields">
-          <label class="field client-fields__double">
+          <label class="field">
             <span class="field__label">{{ 'clients.name' | translate }}</span>
             <app-clearable>
               <input
@@ -85,6 +85,14 @@
                 </option>
               }
             </select>
+          </label>
+          <label class="choice client-fields__check">
+            <input
+              type="checkbox"
+              [checked]="!!c.cashPayment"
+              (change)="clients.update(c.id, { cashPayment: $any($event.target).checked })"
+            />
+            {{ 'clients.cashPayment' | translate }}
           </label>
           <label class="field client-fields__wide">
             <span class="field__label">{{ 'clients.street' | translate }}</span>

@@ -31,6 +31,13 @@ export class ClientService {
       .filter(Boolean),
   );
 
+  /** Names of the clients who pay cash (a red dot next to them on worksheets) */
+  readonly cashClientNames = computed(() =>
+    this.clients()
+      .filter((client) => client.cashPayment)
+      .map((client) => client.name),
+  );
+
   constructor() {
     this.api.get<Client[]>(API_ENDPOINTS.clients).subscribe((clients) => {
       this._clients.set(clients);

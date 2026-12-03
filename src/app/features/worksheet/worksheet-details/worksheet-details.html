@@ -5,12 +5,25 @@
   <div class="fields">
     <label class="field" appSnap data-area="client">
       <span class="field__label">{{ 'worksheet.client' | translate }}</span>
-      <app-combobox
-        [value]="ws.client"
-        [options]="clients.clientNames()"
-        [disabled]="locked()"
-        (valueChange)="fieldChange.emit({ client: $event })"
-      />
+      <span class="client-value">
+        <!-- A client who pays cash: a small red dot before the name -->
+        @if (clients.byName(ws.client)?.cashPayment) {
+          <span
+            class="flag-dot"
+            role="img"
+            [attr.aria-label]="'worksheet.cashPayment' | translate"
+            [attr.title]="'worksheet.cashPayment' | translate"
+          ></span>
+        }
+        <app-combobox
+          [value]="ws.client"
+          [options]="clients.clientNames()"
+          [marked]="clients.cashClientNames()"
+          [markedLabel]="'worksheet.cashPayment' | translate"
+          [disabled]="locked()"
+          (valueChange)="fieldChange.emit({ client: $event })"
+        />
+      </span>
     </label>
 
     <div class="field-row">
