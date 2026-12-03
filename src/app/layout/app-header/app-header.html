@@ -1,29 +1,29 @@
 <!-- Left: the pages, then back / forward (browser history), touching -->
 <div class="start">
-<app-main-nav />
+  <app-main-nav />
 
-<div class="tools tools--history" role="group" [attr.aria-label]="'header.history' | translate">
-  <button
-    type="button"
-    class="icon-button"
-    [disabled]="!canGoBack()"
-    [attr.aria-label]="'header.back' | translate"
-    [attr.title]="'header.back' | translate"
-    (click)="location.back()"
-  >
-    <app-icon name="back" />
-  </button>
-  <button
-    type="button"
-    class="icon-button"
-    [disabled]="!canGoForward()"
-    [attr.aria-label]="'header.forward' | translate"
-    [attr.title]="'header.forward' | translate"
-    (click)="location.forward()"
-  >
-    <app-icon name="forward" />
-  </button>
-</div>
+  <div class="tools tools--history" role="group" [attr.aria-label]="'header.history' | translate">
+    <button
+      type="button"
+      class="icon-button"
+      [disabled]="!canGoBack()"
+      [attr.aria-label]="'header.back' | translate"
+      [attr.title]="'header.back' | translate"
+      (click)="location.back()"
+    >
+      <app-icon name="back" />
+    </button>
+    <button
+      type="button"
+      class="icon-button"
+      [disabled]="!canGoForward()"
+      [attr.aria-label]="'header.forward' | translate"
+      [attr.title]="'header.forward' | translate"
+      (click)="location.forward()"
+    >
+      <app-icon name="forward" />
+    </button>
+  </div>
 </div>
 
 <!-- Right: how the app looks (grid, colours), undo / redo (edits of the whole app), then the user
@@ -49,11 +49,7 @@
     [attr.title]="(racing() ? 'header.usualColors' : 'header.racingColors') | translate"
     (click)="toggleColors()"
   >
-    <span
-      class="color-toggle"
-      [class.color-toggle--racing]="racing()"
-      aria-hidden="true"
-    >
+    <span class="color-toggle" [class.color-toggle--racing]="racing()" aria-hidden="true">
       <span class="color-toggle__planned"></span>
       <span class="color-toggle__done"></span>
     </span>
@@ -100,7 +96,12 @@
       @if (user.currentUser(); as currentUser) {
         <p class="account__name">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
       }
-      <a class="dropdown-menu__item" role="menuitem" routerLink="/settings/worksheet" (click)="account.close()">
+      <a
+        class="dropdown-menu__item"
+        role="menuitem"
+        routerLink="/settings/worksheet"
+        (click)="account.close()"
+      >
         <app-icon name="settings" size="small" />
         {{ 'settings.title' | translate }}
       </a>

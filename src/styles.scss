@@ -184,14 +184,19 @@ button {
   // Label and value fill exactly two cells; taller (text area): rounded up to whole cells, the
   // rest under the text (SnapToGrid: --snap-y)
   --field-padding-block: calc(
-    (var(--control-height) - 2 * var(--stroke-border) - 1em * var(--line-height-body) - var(--control-height) / 2) / 2
+    (
+        var(--control-height) - 2 * var(--stroke-border) - 1em *
+          var(--line-height-body) - var(--control-height) / 2
+      ) /
+      2
   );
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: var(--control-height);
-  padding: var(--field-padding-block) var(--space-400) calc(var(--field-padding-block) + var(--snap-y, 0px));
+  padding: var(--field-padding-block) var(--space-400)
+    calc(var(--field-padding-block) + var(--snap-y, 0px));
   background: var(--color-surface);
   border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
@@ -320,7 +325,8 @@ button {
   > app-icon {
     position: absolute;
     right: calc(
-      var(--field-button-right, var(--space-200)) + (var(--field-button-size) - var(--icon-size-small)) / 2
+      var(--field-button-right, var(--space-200)) +
+        (var(--field-button-size) - var(--icon-size-small)) / 2
     );
     top: 50%;
     transform: translateY(-50%);
@@ -351,7 +357,9 @@ button {
   // One cell high: one row of text
   &--single-line {
     min-height: var(--control-height-inline);
-    padding-block: calc((var(--control-height-inline) - 2 * var(--stroke-border) - 1em * var(--line-height-body)) / 2);
+    padding-block: calc(
+      (var(--control-height-inline) - 2 * var(--stroke-border) - 1em * var(--line-height-body)) / 2
+    );
   }
 }
 
@@ -528,8 +536,8 @@ button {
   gap: var(--space-200);
   min-height: var(--control-height);
   // Width rounded up to whole cells when it has SnapToGrid (--snap-x)
-  padding: var(--space-200) calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px)) var(--space-200)
-    calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px));
+  padding: var(--space-200) calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px))
+    var(--space-200) calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px));
   border: 0;
   border-radius: var(--radius-200);
   background: var(--color-neutral);
@@ -809,7 +817,9 @@ button {
 // its colours; two rows of text fill exactly two cells, more are rounded up to whole cells
 // (SnapToGrid: --snap-y)
 .list-row {
-  --row-padding-block: calc((var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2);
+  --row-padding-block: calc(
+    (var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2
+  );
   display: flex;
   align-items: center;
   gap: var(--space-200);
@@ -853,8 +863,8 @@ button {
 .vehicle-row {
   display: flex;
   align-items: center;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size) bottom /
-    var(--control-height) 50% no-repeat;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size)
+    bottom / var(--control-height) 50% no-repeat;
 
   // Not shown, or archived: dimmed
   &--hidden .list-row__main *,
@@ -923,7 +933,9 @@ button {
   min-height: var(--control-height);
   // Two rows of text fill exactly two cells; more (badges): rounded up to whole cells
   // (SnapToGrid: --snap-y)
-  --card-padding-block: calc((var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2);
+  --card-padding-block: calc(
+    (var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2
+  );
   padding: calc(var(--card-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
     calc(var(--card-padding-block) + var(--snap-y-end, 0px));
   text-align: left;
@@ -1493,8 +1505,12 @@ select.input {
 
     &::before {
       border-radius: 1px;
-      background:
-        conic-gradient(var(--color-surface) 25%, var(--color-success) 0 50%, var(--color-surface) 0 75%, var(--color-success) 0)
+      background: conic-gradient(
+          var(--color-surface) 25%,
+          var(--color-success) 0 50%,
+          var(--color-surface) 0 75%,
+          var(--color-success) 0
+        )
         0 0 / 4px 4px;
     }
   }

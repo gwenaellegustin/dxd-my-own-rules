@@ -17,7 +17,11 @@
   --color-on-background-faint: #9e9e9e; // placeholders, labels inside a field, border of fields and lines
   --color-surface: #ffffff; // elements (cards, fields, lines, dialogs), text on dark buttons
   --color-neutral: #cfcfcf; // grey ground under a group of pills, grey buttons, selected item, border of cards, scrollbar thumb
-  --color-hover: color-mix(in srgb, var(--color-neutral) 45%, var(--color-surface)); // hover of white elements, read-only fields
+  --color-hover: color-mix(
+    in srgb,
+    var(--color-neutral) 45%,
+    var(--color-surface)
+  ); // hover of white elements, read-only fields
 
   // ---- Colors: status -----------------------------------------------------
   // Info = planned line, open invoice; success = done line, paid invoice; error = problems,
@@ -33,7 +37,11 @@
   --color-success-line: color-mix(in srgb, var(--color-success) 32%, var(--color-surface));
   --color-error-bg: color-mix(in srgb, var(--color-error) 12%, var(--color-surface));
   --color-error-line: color-mix(in srgb, var(--color-error) 32%, var(--color-surface));
-  --color-error-hover: color-mix(in srgb, var(--color-error) 80%, var(--color-on-background)); // hover of the red buttons
+  --color-error-hover: color-mix(
+    in srgb,
+    var(--color-error) 80%,
+    var(--color-on-background)
+  ); // hover of the red buttons
 
   // Sent invoice: amber in the usual theme, waiting for the client.
   --color-sent: #7a5c00;
@@ -68,13 +76,17 @@
   --space-100: 4px; // cannot be split: an icon and its text
   --space-200: 8px; // grouped elements: label and field, items of a list, inside controls
   --space-400: 16px; // same area: padding of cards, panels, dialogs; blocks of an area
-  --space-800: var(--cell-size); // separate areas: sections of a page, columns of a layout (one grid cell)
+  --space-800: var(
+    --cell-size
+  ); // separate areas: sections of a page, columns of a layout (one grid cell)
 
   // ---- Radius -------------------------------------------------------------
   // Pills: everything is rounded by one cell of the grid (half the height of a control), so
   // two pills side by side meet on round ends; only the small marks inside a control are square
   --radius-100: 2px; // small parts inside a control (checkbox)
-  --radius-200: var(--cell-size); // default: cards, fields, buttons, chips, menus, dialogs, images, chat bubbles
+  --radius-200: var(
+    --cell-size
+  ); // default: cards, fields, buttons, chips, menus, dialogs, images, chat bubbles
   --radius-circle: 50%;
 
   // ---- Strokes ------------------------------------------------------------
@@ -95,8 +107,12 @@
   // (GridService sets --grid-cell-fit)
   --grid-cell: 32px;
   --cell-size: var(--grid-cell-fit, var(--grid-cell));
-  --control-height: calc(2 * var(--cell-size)); // two cells: buttons, icon buttons, fields, search, menu, cards, lines
-  --control-height-inline: var(--cell-size); // one cell: a field inside a row (text of a line, quantity, invoice tables)
+  --control-height: calc(
+    2 * var(--cell-size)
+  ); // two cells: buttons, icon buttons, fields, search, menu, cards, lines
+  --control-height-inline: var(
+    --cell-size
+  ); // one cell: a field inside a row (text of a line, quantity, invoice tables)
   --control-width-small: 120px;
   --control-width-medium: 200px;
   --control-width-quantity: 72px;
@@ -114,14 +130,20 @@
   // Content of every page at most this wide (without its padding), centred in the work area; an
   // invoice sheet is exactly this wide
   --page-max-width: calc(28 * var(--cell-size));
-  --panel-width: calc(10 * var(--cell-size)); // side panels when open (left sidebar, transcript, tokens)
-  --transcript-width: calc(2 * var(--panel-width)); // the transcript when open (desktop): twice a side panel
+  --panel-width: calc(
+    10 * var(--cell-size)
+  ); // side panels when open (left sidebar, transcript, tokens)
+  --transcript-width: calc(
+    2 * var(--panel-width)
+  ); // the transcript when open (desktop): twice a side panel
   --rail-width: var(--control-height); // side panels when collapsed: one button wide
   // Width of a side panel chosen by dragging its inner edge (desktop only)
   --panel-min-width: calc(8 * var(--cell-size));
   --panel-max-width: calc(20 * var(--cell-size));
   --resize-handle-width: 8px;
-  --damage-diagram-width: calc(10 * var(--cell-size)); // the car damage diagram, with the actions of the page above it
+  --damage-diagram-width: calc(
+    10 * var(--cell-size)
+  ); // the car damage diagram, with the actions of the page above it
   --dialog-width: 600px;
   --dialog-width-wide: 1024px; // dialogs showing a document (registration)
   // Height of everything around the document in the Vehicle info dialog (title, vehicle fields, note, button,
