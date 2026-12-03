@@ -84,11 +84,15 @@
            actions in the menu at its end; its registration document in the round button next to
            it. The archived ones last, dimmed -->
       <section class="row-group" aria-labelledby="client-vehicles">
-        <div class="row-group__head">
+        <div class="row-group__head vehicles-head">
           <h3 class="row-group__title" id="client-vehicles">
             <span class="row-group__tab" appSnap="inline">{{ 'clients.vehicles' | translate }}</span>
           </h3>
           <p class="row-group__hint text-secondary">{{ 'clients.vehiclesHint' | translate }}</p>
+          <button type="button" class="button button--outlined vehicles-add" appSnap="inline" (click)="addVehicle(c)">
+            <app-icon name="plus-circle" size="small" />
+            {{ 'clients.addVehicle' | translate }}
+          </button>
         </div>
         <div class="row-group__rows">
           @for (vehicle of vehicles(); track vehicle.id) {
@@ -175,10 +179,6 @@
             </div>
           }
         </div>
-        <button type="button" class="button button--outlined block__add" appSnap="inline" (click)="addVehicle(c)">
-          <app-icon name="plus-circle" size="small" />
-          {{ 'clients.addVehicle' | translate }}
-        </button>
       </section>
 
       <!-- Open worksheets, invoices: their tab opens / closes them -->

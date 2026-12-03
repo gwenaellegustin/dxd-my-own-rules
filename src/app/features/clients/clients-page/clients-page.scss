@@ -67,9 +67,14 @@
   gap: var(--space-200);
 }
 
-// "Add a vehicle": a button under the vehicles (touching them), as wide as its text
-.block__add {
-  align-self: flex-start;
+// The vehicles hint stays with the title while the add action occupies the right edge
+.vehicles-head {
+  flex-wrap: wrap;
+}
+
+.vehicles-add {
+  margin-left: auto;
+  flex: none;
 }
 
 // No worksheet / invoice: under the title tab
