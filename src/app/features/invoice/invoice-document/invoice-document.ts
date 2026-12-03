@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
@@ -39,6 +39,8 @@ const QUANTITY_STEP = { hour: 0.25, litre: 0.1, piece: 1, flatRate: 1 } as const
 })
 export class InvoiceDocument {
   readonly invoice = input.required<Invoice>();
+  /** The sheet of paper (the card of the side panel joins it) */
+  readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   /** Worksheet of the invoice: client, vehicle, kilometers and observation */
   readonly worksheet = input<Worksheet | undefined>();
   readonly company = input.required<Company>();

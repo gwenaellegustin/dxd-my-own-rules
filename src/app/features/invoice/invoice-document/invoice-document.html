@@ -1,7 +1,7 @@
 @let inv = invoice();
 @let ws = worksheet();
 
-<article class="invoice" [attr.aria-label]="'invoice.number' | translate: { number: inv.number }">
+<article class="invoice" #sheet [attr.aria-label]="'invoice.number' | translate: { number: inv.number }">
   <!-- Print: the content is in a table whose empty footer row repeats at the bottom of every page,
        keeping room for the invoice footer, fixed at the bottom of every page. On screen these
        wrappers are transparent (display: contents) -->
@@ -71,7 +71,7 @@
             </dl>
 
             @for (section of invoiceSections(); track section.sectionId) {
-              <table class="items">
+              <table class="items" [attr.data-section]="section.sectionId">
                 <thead>
                   <tr>
                     <th scope="col" class="items__description">{{ section.titleKey | translate }}</th>

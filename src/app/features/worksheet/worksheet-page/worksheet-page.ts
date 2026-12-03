@@ -28,8 +28,8 @@ import { CarryOverDialog, CarryOverGroup, CarryOverResult } from '../carry-over-
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carried-over-dialog/carried-over-dialog';
-import { isDesktop } from '../../../core/utils/breakpoints';
-import { FluidLinkService, LinkBox } from '../../../core/services/fluid-link.service';
+import { LinkBox } from '../../../core/services/fluid-link.service';
+import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
 import { todayIso } from '../../../core/utils/dates';
 
 @Component({
@@ -58,8 +58,6 @@ export class WorksheetPage {
   private readonly clients = inject(ClientService);
   private readonly layout = viewChild.required(PanelsLayout);
   private readonly content = viewChild<ElementRef<HTMLElement>>('content');
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly links = inject(FluidLinkService);
 
   /** Route parameter `:id` (bound via withComponentInputBinding) */
   readonly id = input<string>();
@@ -99,6 +97,16 @@ export class WorksheetPage {
     ];
   });
 
+  /** The card shown joins the band of the worksheet (grey, on the left of the column) */
+  protected readonly card = cardLink({
+    shown: computed(() => this.worksheet()?.id),
+    open: () => this.layout().sidebarOpen(),
+    target: () => {
+      const content = this.content()?.nativeElement;
+      return content && { element: content, box: () => bandBox(content) };
+    },
+  });
+
   constructor() {
     // A new worksheet left without any edit (another one shown, other page) is removed silently
     let shownId: string | undefined;
@@ -115,14 +123,6 @@ export class WorksheetPage {
     // Hourly rates are needed to create an invoice
     this.invoices.load();
 
-    // The card shown joins the band of the worksheet: when shown, when the side panel opens
-    const cardId = computed(() => this.worksheet()?.id);
-    effect(() => {
-      void [cardId(), this.layout().sidebarOpen(), this.content()];
-      untracked(() => this.joinCard());
-    });
-    inject(DestroyRef).onDestroy(() => this.links.disconnect('card', { now: true }));
-
     // Without a valid id, show the first open worksheet
     effect(() => {
       if (!this.store.loaded() || this.worksheet()) return;
@@ -135,41 +135,7 @@ export class WorksheetPage {
     this.router.navigate(['/worksheets', id]);
     this.layout().closeSidebarOnSmallScreens();
     // Also the card already shown: joined again
-    this.joinCard();
-  }
-
-  /** The side panel slides out: the link goes with it, into the card, to the left */
-  protected letCardGo(): void {
-    this.links.disconnect('card', { toward: 'left' });
-  }
-
-  /**
-   * The card shown in the side panel joined to the band of the worksheet by a fluid link
-   * (FluidLinkService), which follows them when the panel or the worksheet scrolls. Desktop only:
-   * below, the open panel covers the work area
-   */
-  private joinCard(): void {
-    // Panel closed: the link goes with it at once, in the same update (nothing left in the middle)
-    if (!this.layout().sidebarOpen() || !isDesktop()) {
-      this.links.disconnect('card', { now: true });
-      return;
-    }
-    // Once rendered (the card shown, the band)
-    requestAnimationFrame(() => {
-      const card = this.host.querySelector<HTMLElement>('.side-card--selected');
-      const content = this.content()?.nativeElement;
-      if (!card || !content || !this.layout().sidebarOpen()) {
-        this.links.disconnect('card');
-        return;
-      }
-      // Over the border of the card (grey like the link): no light seam along its round corners
-      this.links.connect(
-        'card',
-        { element: card, overlap: 1 },
-        { element: content, box: () => bandBox(content) },
-        { follow: true },
-      );
-    });
+    this.card.join();
   }
 
   protected create(): void {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
 
 import { Router } from '@angular/router';
 
@@ -29,6 +29,8 @@ import { VehicleCardGroup, VehicleSidebar } from '../../../shared/vehicle-sideba
 import { InvoiceDocument, ItemChange } from '../invoice-document/invoice-document';
 
 import { Icon } from '../../../shared/icon/icon';
+
+import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
 
 
 
@@ -63,6 +65,10 @@ export class InvoicePage {
   private readonly translate = inject(TranslateService);
 
   private readonly layout = viewChild.required(PanelsLayout);
+
+  private readonly invoiceDocument = viewChild(InvoiceDocument);
+
+  private readonly hours = viewChild<ElementRef<HTMLElement>>('hours');
 
 
 
@@ -146,7 +152,67 @@ export class InvoicePage {
 
 
 
+  /** The card shown joins the invoice: where it shows (it is often taller than the window) */
+
+  protected readonly card = cardLink({
+
+    shown: computed(() => this.invoice()?.id),
+
+    open: () => this.layout().sidebarOpen(),
+
+    target: () => {
+
+      const sheet = this.invoiceDocument()?.sheet()?.nativeElement;
+
+      return sheet && { element: sheet, partial: true };
+
+    },
+
+  });
+
+
+
   constructor() {
+
+    // The hours (while billing) face the labour lines, or the first lines without labour: where
+
+    // they start in the invoice, and the height of the hours (to keep them in the middle)
+
+    effect((onCleanup) => {
+
+      const hours = this.hours()?.nativeElement;
+
+      const sheet = this.invoiceDocument()?.sheet()?.nativeElement;
+
+      if (!hours || !sheet) return;
+
+      const place = () => {
+
+        const lines =
+
+          sheet.querySelector<HTMLElement>('[data-section="labour"]') ?? sheet.querySelector<HTMLElement>('.items');
+
+        const start = lines ? lines.getBoundingClientRect().top - sheet.getBoundingClientRect().top : 0;
+
+        hours.style.setProperty('--hours-start', `${Math.max(0, start)}px`);
+
+        hours.style.setProperty('--hours-height', `${hours.offsetHeight}px`);
+
+      };
+
+      // Again when the invoice (its lines) or the hours change size
+
+      const observer = new ResizeObserver(place);
+
+      observer.observe(sheet);
+
+      observer.observe(hours);
+
+      onCleanup(() => observer.disconnect());
+
+    });
+
+
 
     this.store.load();
 
@@ -175,6 +241,10 @@ export class InvoicePage {
     this.router.navigate(['/invoices', id]);
 
     this.layout().closeSidebarOnSmallScreens();
+
+    // Also the card already shown: joined again
+
+    this.card.join();
 
   }
 

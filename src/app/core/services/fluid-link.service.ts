@@ -25,6 +25,11 @@ export interface LinkEnd {
    * corners
    */
   overlap?: number;
+  /**
+   * It may go on beyond its panel (a sheet taller than the window): joined where it shows. Else it
+   * must be whole in its panel to be joined (a field half scrolled out is not)
+   */
+  partial?: boolean;
 }
 
 export interface LinkOptions {
@@ -207,7 +212,7 @@ export class FluidLinkService {
     // The elements are whole (not cut by their panel)
     const ranges = [shape.leftRange, shape.rightRange];
     const whole = link.ends.every((end, i) => {
-      if (end.box) return true;
+      if (end.box || end.partial) return true;
       const rect = end.element.getBoundingClientRect();
       return rect.top >= ranges[i][0] - 1 && rect.bottom <= ranges[i][1] + 1;
     });

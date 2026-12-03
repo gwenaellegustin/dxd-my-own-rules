@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { Router, RouterLink } from '@angular/router';
@@ -21,6 +21,8 @@ import { MoneyPipe } from '../../../shared/money/money.pipe';
 import { familyName, sameName } from '../../../core/utils/names';
 import { Select } from '../../../shared/select/select';
 import { rateOption } from '../../../core/models/company.model';
+import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
+import { LinkBox } from '../../../core/services/fluid-link.service';
 
 
 /**
@@ -56,9 +58,20 @@ export class ClientsPage {
   protected readonly invoices = inject(InvoiceStore);
   private readonly activity = inject(ClientActivityService);
   private readonly layout = viewChild.required(PanelsLayout);
+  private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
 
   /** Route parameter `:id` (bound via withComponentInputBinding) */
   readonly id = input<string>();
+
+  /** The card shown joins the band on the left of the client (details, vehicles, documents) */
+  protected readonly card = cardLink({
+    shown: this.id,
+    open: () => this.layout().sidebarOpen(),
+    target: () => {
+      const sheet = this.sheet()?.nativeElement;
+      return sheet && { element: sheet, box: () => bandBox(sheet) };
+    },
+  });
 
   protected readonly sortOptions: SortOption[] = [
     { id: 'name', labelKey: 'clients.sort.name' },
@@ -196,6 +209,8 @@ export class ClientsPage {
     this.openVehicle.set(null);
     this.router.navigate(['/clients', id]);
     this.layout().closeSidebarOnSmallScreens();
+    // Also the card already shown: joined again
+    this.card.join();
   }
 
   protected create(): void {
@@ -271,4 +286,20 @@ export class ClientsPage {
       this.clients.removeVehicle(client.id, vehicle.id);
     }
   }
+}
+
+/**
+ * The grey band on the left of the client (.client-sheet--band::before): one cell wide, from the
+ * top of its details to the bottom of its invoices, its left corners round
+ */
+function bandBox(sheet: HTMLElement): LinkBox {
+  const rect = sheet.getBoundingClientRect();
+  const cell = parseFloat(getComputedStyle(sheet).getPropertyValue('--cell-size'));
+  return {
+    left: rect.left - cell,
+    right: rect.left,
+    top: rect.top,
+    bottom: rect.bottom,
+    radii: [cell, 0, 0, cell],
+  };
 }

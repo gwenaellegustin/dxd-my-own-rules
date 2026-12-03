@@ -9,6 +9,7 @@
     [open]="layout.sidebarOpen()"
     (openChange)="layout.sidebarOpen.set($event)"
     (selectCard)="select($event)"
+    (closeStart)="card.letGo()"
   />
 
   @if (invoice(); as inv) {
@@ -16,9 +17,10 @@
       <div class="content">
         @let ws = worksheets.getById(inv.worksheetId);
         <div class="sheet">
-          <!-- While billing: the hours noted on the worksheet, kept in view on the left -->
+          <!-- While billing: the hours noted on the worksheet, on the left of the labour lines,
+               kept in view in the middle as the page scrolls -->
           @if (inv.status === 'open') {
-            <aside class="hours no-print" [attr.aria-label]="'worksheet.hours' | translate">
+            <aside class="hours no-print" #hours [attr.aria-label]="'worksheet.hours' | translate">
               <span class="field__label">{{ 'worksheet.hours' | translate }}</span>
               @if (ws?.hours?.trim()) {
                 <p class="hours__text">{{ ws!.hours }}</p>

@@ -19,7 +19,8 @@
 }
 
 // The invoice centred; on its left (while billing) the hours of the worksheet, at most six cells
-// wide, sticking to the top of the work area as the page scrolls. Too narrow for that: above it
+// wide, at the height of the labour lines, then held in the middle of the work area as the page
+// scrolls. Too narrow for that: above it
 .sheet {
   display: grid;
   // The left column takes at least the width of the hours (six cells) from the room on the right
@@ -55,8 +56,11 @@
   grid-column: 1;
   grid-row: 1;
   justify-self: end;
+  // Its top at the height of the labour lines, then its middle in the middle of the work area (the
+  // scrolling area): measured by InvoicePage (--hours-start, --hours-height)
+  margin-top: var(--hours-start, 0px);
   position: sticky;
-  top: var(--space-400);
+  top: max(var(--space-400), 50% - var(--hours-height, 0px) / 2);
   display: flex;
   flex-direction: column;
   gap: var(--space-100);
@@ -70,6 +74,7 @@
 
   @include bp.area-below(bp.$width-lg) {
     position: static;
+    margin-top: 0;
     width: 100%;
     max-width: var(--page-max-width);
     max-height: none;
