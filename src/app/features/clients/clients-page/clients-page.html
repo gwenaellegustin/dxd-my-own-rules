@@ -21,7 +21,9 @@
     <div class="content">
       <!-- Client details: saved while typing -->
       <section class="block" aria-labelledby="client-details">
-        <h2 class="visually-hidden" id="client-details">{{ c.name || ('clients.untitled' | translate) }}</h2>
+        <h2 class="visually-hidden" id="client-details">
+          {{ c.name || ('clients.untitled' | translate) }}
+        </h2>
         <!-- With worksheets / invoices: archive (kept, can be restored). Without: delete -->
         <div class="client-actions">
           @if (c.archived) {
@@ -31,12 +33,22 @@
             </button>
             <p class="archived-notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
           } @else if (hasWorksheets()) {
-            <button type="button" class="button" [attr.title]="'clients.archiveHint' | translate" (click)="setArchived(c, true)">
+            <button
+              type="button"
+              class="button"
+              [attr.title]="'clients.archiveHint' | translate"
+              (click)="setArchived(c, true)"
+            >
               <app-icon name="archive" size="small" />
               {{ 'clients.archive' | translate }}
             </button>
           } @else {
-            <button type="button" class="button" aria-haspopup="dialog" (click)="confirmDelete.set(true)">
+            <button
+              type="button"
+              class="button"
+              aria-haspopup="dialog"
+              (click)="confirmDelete.set(true)"
+            >
               <app-icon name="delete" size="small" />
               {{ 'clients.delete' | translate }}
             </button>
@@ -46,14 +58,29 @@
           <label class="field client-fields__double">
             <span class="field__label">{{ 'clients.name' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" autocomplete="off" [value]="c.name" (focus)="onNameFocus($event)" (input)="clients.update(c.id, { name: $any($event.target).value })" (change)="onNameCommit($event)" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                autocomplete="off"
+                [value]="c.name"
+                (focus)="onNameFocus($event)"
+                (input)="clients.update(c.id, { name: $any($event.target).value })"
+                (change)="onNameCommit($event)"
+              />
             </app-clearable>
           </label>
           <label class="field">
             <span class="field__label">{{ 'clients.rate' | translate }}</span>
-            <select class="input" (change)="clients.update(c.id, { rateId: $any($event.target).value })">
+            <select
+              class="input"
+              (change)="clients.update(c.id, { rateId: $any($event.target).value })"
+            >
               @for (rate of invoices.company()?.hourlyRates ?? []; track rate.id) {
-                <option [value]="rate.id" [selected]="rate.id === (c.rateId || invoices.company()?.defaultRateId)">
+                <option
+                  [value]="rate.id"
+                  [selected]="rate.id === (c.rateId || invoices.company()?.defaultRateId)"
+                >
                   {{ rate.nameKey | translate }} ({{ rate.price }}.-/h)
                 </option>
               }
@@ -62,19 +89,41 @@
           <label class="field client-fields__wide">
             <span class="field__label">{{ 'clients.street' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" autocomplete="off" [value]="c.address.street" (input)="clients.updateAddress(c.id, { street: $any($event.target).value })" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                autocomplete="off"
+                [value]="c.address.street"
+                (input)="clients.updateAddress(c.id, { street: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
           <label class="field">
             <span class="field__label">{{ 'clients.postcode' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" inputmode="numeric" autocomplete="off" [value]="c.address.postcode" (input)="clients.updateAddress(c.id, { postcode: $any($event.target).value })" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                [value]="c.address.postcode"
+                (input)="clients.updateAddress(c.id, { postcode: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
           <label class="field client-fields__double">
             <span class="field__label">{{ 'clients.city' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" autocomplete="off" [value]="c.address.city" (input)="clients.updateAddress(c.id, { city: $any($event.target).value })" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                autocomplete="off"
+                [value]="c.address.city"
+                (input)="clients.updateAddress(c.id, { city: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
         </div>
@@ -86,10 +135,17 @@
       <section class="row-group" aria-labelledby="client-vehicles">
         <div class="row-group__head vehicles-head">
           <h3 class="row-group__title" id="client-vehicles">
-            <span class="row-group__tab" appSnap="inline">{{ 'clients.vehicles' | translate }}</span>
+            <span class="row-group__tab" appSnap="inline">{{
+              'clients.vehicles' | translate
+            }}</span>
           </h3>
           <p class="row-group__hint text-secondary">{{ 'clients.vehiclesHint' | translate }}</p>
-          <button type="button" class="button button--outlined vehicles-add" appSnap="inline" (click)="addVehicle(c)">
+          <button
+            type="button"
+            class="button button--outlined vehicles-add"
+            appSnap="inline"
+            (click)="addVehicle(c)"
+          >
             <app-icon name="plus-circle" size="small" />
             {{ 'clients.addVehicle' | translate }}
           </button>
@@ -159,8 +215,14 @@
                         class="dropdown-menu__item"
                         (click)="menu.close(); setVehicleArchived(c, vehicle, !vehicle.archived)"
                       >
-                        <app-icon [name]="vehicle.archived ? 'unarchive' : 'archive'" size="small" />
-                        {{ (vehicle.archived ? 'clients.restoreVehicle' : 'clients.archiveVehicle') | translate }}
+                        <app-icon
+                          [name]="vehicle.archived ? 'unarchive' : 'archive'"
+                          size="small"
+                        />
+                        {{
+                          (vehicle.archived ? 'clients.restoreVehicle' : 'clients.archiveVehicle')
+                            | translate
+                        }}
                       </button>
                     </div>
                   }
@@ -193,7 +255,9 @@
               [attr.aria-expanded]="worksheetsOpen"
               (click)="toggleGroup('worksheets')"
             >
-              <span class="row-group__tab" appSnap="inline">{{ 'clients.openWorksheets' | translate }}</span>
+              <span class="row-group__tab" appSnap="inline">{{
+                'clients.openWorksheets' | translate
+              }}</span>
               <span class="row-group__chevron"><app-icon name="chevron-down" size="small" /></span>
             </button>
           </h3>
@@ -228,7 +292,9 @@
               [attr.aria-expanded]="invoicesOpen"
               (click)="toggleGroup('invoices')"
             >
-              <span class="row-group__tab" appSnap="inline">{{ 'clients.invoices' | translate }}</span>
+              <span class="row-group__tab" appSnap="inline">{{
+                'clients.invoices' | translate
+              }}</span>
               <span class="row-group__chevron"><app-icon name="chevron-down" size="small" /></span>
             </button>
           </h3>
