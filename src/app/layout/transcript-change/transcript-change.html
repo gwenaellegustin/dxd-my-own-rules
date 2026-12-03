@@ -40,7 +40,7 @@
 @if (rollbackState) {
   <button
     type="button"
-    class="icon-button rollback"
+    class="icon-button icon-button--inline rollback"
     [disabled]="rollbackState === 'changed' || rollbackState === 'locked'"
     [attr.aria-label]="rollbackLabelKey() | translate"
     [attr.title]="rollbackLabelKey() | translate"

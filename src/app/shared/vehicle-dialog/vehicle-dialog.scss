@@ -39,7 +39,7 @@
     calc(100dvh - var(--registration-chrome-height))
   );
   object-fit: contain;
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   user-select: none;
   transition: transform var(--transition-fast);
@@ -63,20 +63,14 @@
   gap: var(--space-400);
 }
 
+// The type: a field like the others, its choices in place of the value
 .vehicle-fields__kind {
-  margin: 0;
-  padding: 0;
-  border: none;
-
-  legend {
-    padding: 0;
-    margin-bottom: var(--space-200);
-  }
+  cursor: default;
 }
 
 .vehicle-fields__choices {
   display: flex;
   align-items: center;
-  gap: var(--space-400);
-  min-height: var(--control-height);
+  flex-wrap: wrap;
+  gap: 0 var(--space-400);
 }

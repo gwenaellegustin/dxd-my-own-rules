@@ -1,3 +1,5 @@
+import { todayIso } from '../utils/dates';
+
 /** open: being prepared (prices editable) → sent to the client → paid */
 export type InvoiceStatus = 'open' | 'sent' | 'paid';
 
@@ -71,7 +73,7 @@ export const dueDate = (invoice: Invoice, paymentTermDays: number): string | nul
 export const shownStatus = (
   invoice: Invoice,
   paymentTermDays: number,
-  today = new Date().toISOString().slice(0, 10),
+  today = todayIso(),
 ): InvoiceShownStatus => {
   const due = invoice.status === 'sent' ? dueDate(invoice, paymentTermDays) : null;
   return due && today > due ? 'overdue' : invoice.status;

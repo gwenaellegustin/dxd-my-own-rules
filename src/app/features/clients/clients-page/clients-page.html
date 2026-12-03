@@ -18,7 +18,7 @@
   />
 
   @if (client(); as c) {
-    <div class="content">
+    <div class="page-content">
       <!-- Client details: saved while typing -->
       <section class="block" aria-labelledby="client-details">
         <h2 class="visually-hidden" id="client-details">
@@ -64,27 +64,17 @@
                 type="text"
                 autocomplete="off"
                 [value]="c.name"
-                (focus)="onNameFocus($event)"
                 (input)="clients.update(c.id, { name: $any($event.target).value })"
-                (change)="onNameCommit($event)"
               />
             </app-clearable>
           </label>
           <label class="field">
             <span class="field__label">{{ 'clients.rate' | translate }}</span>
-            <select
-              class="input"
-              (change)="clients.update(c.id, { rateId: $any($event.target).value })"
-            >
-              @for (rate of invoices.company()?.hourlyRates ?? []; track rate.id) {
-                <option
-                  [value]="rate.id"
-                  [selected]="rate.id === (c.rateId || invoices.company()?.defaultRateId)"
-                >
-                  {{ rate.nameKey | translate }} ({{ rate.price }}.-/h)
-                </option>
-              }
-            </select>
+            <app-select
+              [value]="c.rateId || invoices.company()?.defaultRateId || ''"
+              [options]="rateOptions()"
+              (valueChange)="clients.update(c.id, { rateId: $event })"
+            />
           </label>
           <label class="choice client-fields__check">
             <input
@@ -143,7 +133,7 @@
       <section class="row-group" aria-labelledby="client-vehicles">
         <div class="row-group__head vehicles-head">
           <h3 class="row-group__title" id="client-vehicles">
-            <span class="row-group__tab" appSnap="inline">{{
+            <span class="title-tab" appSnap="inline">{{
               'clients.vehicles' | translate
             }}</span>
           </h3>
@@ -195,7 +185,7 @@
                 <div class="vehicle-row__more" appDropdown #menu="appDropdown">
                   <button
                     type="button"
-                    class="icon-button vehicle-row__more-button"
+                    class="icon-button icon-button--inline"
                     aria-haspopup="menu"
                     [attr.aria-expanded]="menu.open()"
                     [attr.aria-label]="'clients.vehicleActions' | translate"
@@ -257,15 +247,15 @@
           <h3 class="row-group__title" id="client-worksheets">
             <button
               type="button"
-              class="row-group__toggle"
+              class="title-tab-toggle"
               aria-controls="client-worksheets-rows"
               [attr.aria-expanded]="worksheetsOpen"
               (click)="toggleGroup('worksheets')"
             >
-              <span class="row-group__tab" appSnap="inline">{{
+              <span class="title-tab" appSnap="inline">{{
                 'clients.openWorksheets' | translate
               }}</span>
-              <span class="row-group__chevron"><app-icon name="chevron-down" size="small" /></span>
+              <span class="title-tab__chevron"><app-icon name="chevron-down" size="small" /></span>
             </button>
           </h3>
         </div>
@@ -294,15 +284,15 @@
           <h3 class="row-group__title" id="client-invoices">
             <button
               type="button"
-              class="row-group__toggle"
+              class="title-tab-toggle"
               aria-controls="client-invoices-rows"
               [attr.aria-expanded]="invoicesOpen"
               (click)="toggleGroup('invoices')"
             >
-              <span class="row-group__tab" appSnap="inline">{{
+              <span class="title-tab" appSnap="inline">{{
                 'clients.invoices' | translate
               }}</span>
-              <span class="row-group__chevron"><app-icon name="chevron-down" size="small" /></span>
+              <span class="title-tab__chevron"><app-icon name="chevron-down" size="small" /></span>
             </button>
           </h3>
         </div>

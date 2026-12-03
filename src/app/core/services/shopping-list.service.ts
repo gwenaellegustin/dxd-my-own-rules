@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from '../api/api.config';
 import { ApiService } from '../api/api.service';
 import { ShoppingListItem } from '../models/shopping-list.model';
 import { UndoService } from './undo.service';
+import { nowIso } from '../utils/dates';
 
 /**
  * Shopping list, kept in memory for the prototype (replace the edits with API calls later).
@@ -35,9 +36,7 @@ export class ShoppingListService {
       ...item,
       id: crypto.randomUUID(),
       // Local time, like the other dates of the mock data
-      addedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
-        .toISOString()
-        .slice(0, 19),
+      addedAt: nowIso(),
       ordered: false,
     };
     this.history.record();

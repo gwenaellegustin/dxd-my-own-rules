@@ -13,7 +13,7 @@
             <header class="invoice__head">
               <img class="invoice__logo" src="images/logo.png" [alt]="company().name" />
               <div class="invoice__client">
-                @if (ws?.client; as client) {
+                @if (clientName(); as client) {
                   <address class="invoice__address">
                     <span class="text-strong">{{ client }}</span>
                     @if (address(); as a) {
@@ -51,15 +51,13 @@
                 <dt>{{ 'invoice.hourlyRate' | translate }}</dt>
                 <dd>
                   @if (editable()) {
-                    <select
-                      class="input input--medium invoice__rate no-print"
-                      [attr.aria-label]="'invoice.hourlyRate' | translate"
-                      (change)="rateChange.emit($any($event.target).value)"
-                    >
-                      @for (r of company().hourlyRates; track r.id) {
-                        <option [value]="r.id" [selected]="r.id === inv.rateId">{{ r.nameKey | translate }} ({{ r.price }}.-/h)</option>
-                      }
-                    </select>
+                    <app-select
+                      class="invoice__rate no-print"
+                      [value]="inv.rateId"
+                      [options]="rateOptions()"
+                      [ariaLabel]="'invoice.hourlyRate' | translate"
+                      (valueChange)="rateChange.emit($event)"
+                    />
                   }
                   @if (rate(); as r) {
                     <span [class.print-only]="editable()">{{ r.nameKey | translate }} ({{ r.price }}.-/h)</span>

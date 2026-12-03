@@ -13,8 +13,9 @@ import { TranscriptChangeCard } from '../../layout/transcript-change/transcript-
 import { TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../core/services/worksheet-settings.store';
+import { Select } from '../../shared/select/select';
 
-const STATUS_FAMILIES = ['info', 'success', 'error'] as const;
+const STATUS_FAMILIES = ['info', 'sent', 'success', 'error'] as const;
 
 const TEXT_STYLES = [
   {
@@ -43,6 +44,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'chevron-down',
       'chevron-right',
       'menu',
+      'more',
       'left-panel-close',
       'right-panel-close',
     ],
@@ -86,6 +88,8 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'calendar',
       'settings',
       'language',
+      'grid',
+      'grid-off',
       'car',
       'motorcycle',
       'lift',
@@ -110,8 +114,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
     Combobox,
     Clearable,
     HideableField,
-    TranscriptChangeCard,
-  ],
+    TranscriptChangeCard, Select],
   templateUrl: './design-system-page.html',
   styleUrl: './design-system-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -160,18 +163,31 @@ export class DesignSystemPage {
     { key: 'subtle', cls: 'button-subtle', lead: 'plus-circle' },
     { key: 'icon', cls: 'icon-button', icon: 'note', iconSize: 'medium' },
     { key: 'iconPrimary', cls: 'icon-button icon-button--primary', icon: 'left-panel-close', iconSize: 'large' },
+    // Next to a search (sort, date), in the header (history, undo / redo)
+    { key: 'iconSecondary', cls: 'icon-button icon-button--secondary', icon: 'sort', iconSize: 'medium' },
+    // One cell, inside a line (note / delete, menu of a vehicle, rollback)
+    { key: 'iconInline', cls: 'icon-button icon-button--inline', icon: 'delete', iconSize: 'medium' },
+    // Inside a field (clear, arrow of a list, hide / delete)
+    { key: 'fieldButton', cls: 'field-button', icon: 'close', iconSize: 'small' },
   ];
   protected readonly menuStates = ['normal', 'hover', 'selected'] as const;
   protected readonly vehicleStates = ['shown', 'hidden', 'hover'] as const;
   protected readonly rowStates = ['normal', 'hover'] as const;
-  protected readonly sideCardStates = ['normal', 'hover', 'selected', 'cardDone'] as const;
+  protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
   protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;
 
   /** Samples of the controls: they work, but change nothing in the app */
   protected readonly segmentedValue = signal<'car' | 'motorcycle'>('car');
-  protected readonly tabValue = signal(1);
   protected readonly comboValue = signal('');
+  /** A choice among a fixed list, as the hourly rate of a client */
+  protected readonly selectValue = signal('loyalty');
+  protected readonly selectOptions = [
+    { value: 'standard', labelKey: 'invoice.rates.standard', suffix: ' (110.-/h)' },
+    { value: 'loyalty', labelKey: 'invoice.rates.loyalty', suffix: ' (100.-/h)' },
+  ];
   protected readonly comboOptions = ['Fabrice Favre', 'Matthieu Berclaz', 'Patrice Petit'];
+  /** The client of the sample who pays cash (yellow dot) */
+  protected readonly comboCash = 'Matthieu Berclaz';
   protected readonly noteHidden = signal(false);
   protected readonly noteText = signal('Sans les bougies');
 

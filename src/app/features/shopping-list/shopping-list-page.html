@@ -1,5 +1,5 @@
 <app-panels-layout [withSidebar]="false">
-  <div class="content">
+  <div class="page-content">
     <h1 class="visually-hidden">{{ 'nav.shoppingList' | translate }}</h1>
 
     @for (day of days(); track day.date) {
@@ -7,7 +7,7 @@
       <section class="row-group">
         <div class="row-group__head">
           <h2 class="row-group__title">
-            <span class="row-group__tab" appSnap="inline">{{ day.date | date: 'dd.MM.yyyy' }}</span>
+            <span class="title-tab" appSnap="inline">{{ day.date | date: 'dd.MM.yyyy' }}</span>
           </h2>
         </div>
         <div class="row-group__rows">
@@ -81,13 +81,13 @@
                 }
               </span>
               @if (item.ordered) {
-                <span class="status-chip status-chip--paid">{{
+                <span class="status-chip status-chip--done">{{
                   'shoppingList.ordered' | translate
                 }}</span>
               }
               <button
                 type="button"
-                class="icon-button item__remove"
+                class="icon-button icon-button--inline item__remove"
                 [attr.aria-label]="'shoppingList.remove' | translate"
                 [attr.title]="'shoppingList.remove' | translate"
                 (click)="list.remove(item.id)"
@@ -126,33 +126,23 @@
       </label>
       <label class="field">
         <span class="field__label">{{ 'shoppingList.client' | translate }}</span>
-        <select class="input" (change)="chooseClient($any($event.target).value)">
-          <option value="" [selected]="!newClientId()">
-            {{ 'shoppingList.none' | translate }}
-          </option>
-          @for (client of sortedClients(); track client.id) {
-            <option [value]="client.id" [selected]="client.id === newClientId()">
-              {{ client.name }}
-            </option>
-          }
-        </select>
+        <!-- Same list of clients as on the worksheet -->
+        <app-combobox
+          [value]="newClientName()"
+          [options]="clients.clientNames()"
+          [marked]="clients.cashClientNames()"
+          [markedLabel]="'worksheet.cashPayment' | translate"
+          (valueChange)="chooseClient($event)"
+        />
       </label>
       <label class="field">
         <span class="field__label">{{ 'shoppingList.vehicle' | translate }}</span>
-        <select
-          class="input"
-          [disabled]="!newClientId()"
-          (change)="newVehicleId.set($any($event.target).value)"
-        >
-          <option value="" [selected]="!newVehicleId()">
-            {{ 'shoppingList.none' | translate }}
-          </option>
-          @for (vehicle of newClientVehicles(); track vehicle.id) {
-            <option [value]="vehicle.id" [selected]="vehicle.id === newVehicleId()">
-              {{ vehicle.name }}
-            </option>
-          }
-        </select>
+        <app-combobox
+          [value]="newVehicleName()"
+          [options]="newVehicleNames()"
+          [disabled]="!newClient()"
+          (valueChange)="newVehicleName.set($event)"
+        />
       </label>
       <button
         type="submit"
@@ -171,7 +161,7 @@
       [vehicle]="open.vehicle"
       [owner]="open.client.name"
       (vehicleChange)="clients.updateVehicle(open.client.id, open.vehicle.id, $event)"
-      (renamed)="worksheets.rename('vehicle', $event.from, $event.to, open.client.name)"
+      (renamed)="worksheets.renameVehicle(open.client.id, $event.from, $event.to)"
       (closed)="openVehicle.set(null)"
     />
   }

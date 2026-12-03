@@ -173,12 +173,6 @@
   }
 }
 
-// Small, inside the line
-.line__note-toggle {
-  width: var(--control-height-inline);
-  height: var(--control-height-inline);
-}
-
 .line__note-toggle--hidden {
   visibility: hidden;
 }

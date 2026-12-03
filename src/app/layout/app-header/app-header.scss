@@ -27,11 +27,8 @@
   display: flex;
   align-items: center;
   border-radius: var(--radius-200);
+  // Its buttons are grey circles (.icon-button--secondary) on the same grey
   background: var(--color-neutral);
-
-  .icon-button:hover:not(:disabled) {
-    background: var(--color-on-background-faint);
-  }
 
   // Phones: the browser has its own back / forward, keep the room for the rest
   &--history {
@@ -60,21 +57,10 @@
   flex-wrap: nowrap;
 }
 
-// The logo in a grey circle, in the top right corner of the window: joined to it (square
-// corner); the transcript button joins it from under
+// The logo in a grey circle (.icon-button--secondary), in the top right corner of the window:
+// joined to it (square corner); the transcript button joins it from under
 .account__trigger {
-  display: grid;
-  place-content: center;
-  width: var(--control-height);
-  height: var(--control-height);
-  border-radius: var(--radius-circle);
   border-top-right-radius: 0;
-  background: var(--color-neutral);
-  transition: background-color var(--transition-fast);
-
-  &:hover {
-    background: var(--color-on-background-faint);
-  }
 }
 
 // Company logo (round image): opens the user menu
@@ -90,31 +76,4 @@
   margin-bottom: var(--space-100);
   border-bottom: var(--stroke-border) solid var(--color-neutral);
   font-weight: var(--font-weight-strong);
-}
-
-// Small two-dot badge for switching status palettes (no large theme icon)
-.color-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  width: 22px;
-  height: 22px;
-  justify-content: center;
-  border-radius: var(--radius-circle);
-  background: var(--color-surface);
-}
-
-.color-toggle span {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-circle);
-  background: var(--color-on-background-faint);
-}
-
-.color-toggle--racing .color-toggle__planned {
-  background: var(--flag-yellow, #ffd100);
-}
-
-.color-toggle--racing .color-toggle__done {
-  background: var(--flag-green, #00a651);
 }

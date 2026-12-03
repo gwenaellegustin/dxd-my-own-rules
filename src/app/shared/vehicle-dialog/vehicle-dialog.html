@@ -25,8 +25,8 @@
             (input)="set({ plate: $any($event.target).value })"
           />
         </label>
-        <fieldset class="field vehicle-fields__kind">
-          <legend class="field__label">{{ 'registration.kind' | translate }}</legend>
+        <div class="field vehicle-fields__kind" role="radiogroup" aria-labelledby="vehicle-kind-label">
+          <span id="vehicle-kind-label" class="field__label">{{ 'registration.kind' | translate }}</span>
           <div class="vehicle-fields__choices">
             @for (kind of kinds; track kind) {
               <label class="choice">
@@ -41,7 +41,7 @@
               </label>
             }
           </div>
-        </fieldset>
+        </div>
         <label class="field">
           <span class="field__label">{{ 'registration.owner' | translate }}</span>
           <input class="input" type="text" [value]="owner()" readonly disabled />

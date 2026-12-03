@@ -17,13 +17,11 @@
   border-radius: var(--radius-200);
   color: var(--color-on-background);
   text-align: left;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  transition: background-color var(--transition-fast);
 
-  &:hover {
-    border-color: var(--color-on-background);
-    background: var(--color-neutral);
+  // Same hover as every card; a planned / done change keeps the colour of its line
+  &:hover:not(.change--planned, .change--done) {
+    background: var(--color-hover);
   }
 
   // Keyboard focus inside the card: once shown, the card is joined to the changed element by a
@@ -134,12 +132,4 @@
   position: absolute;
   right: var(--space-200);
   bottom: var(--space-200);
-  width: var(--control-height-inline);
-  height: var(--control-height-inline);
-  background: transparent;
-
-  &:hover:not(:disabled),
-  &.is-hover {
-    background: var(--color-hover);
-  }
 }

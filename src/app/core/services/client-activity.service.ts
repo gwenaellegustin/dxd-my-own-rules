@@ -1,7 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { WorksheetStore } from './worksheet.store';
 import { InvoiceStore } from './invoice.store';
-import { nameKey } from '../utils/names';
 
 /** What is going on with a client (from its worksheets and their invoices) */
 export interface ClientActivity {
@@ -24,7 +23,7 @@ const NO_ACTIVITY: ClientActivity = {
 };
 
 /**
- * Activity of each client, computed from the worksheets (which refer to clients by name) and the
+ * Activity of each client, computed from the worksheets (which refer to clients by id) and the
  * invoices (through their worksheet). Used to order and badge the client list.
  */
 @Injectable({ providedIn: 'root' })
@@ -34,21 +33,20 @@ export class ClientActivityService {
 
   private readonly byClient = computed(() => {
     const result = new Map<string, ClientActivity>();
-    const entry = (clientName: string) => {
-      const key = nameKey(clientName);
-      if (!result.has(key)) result.set(key, { ...NO_ACTIVITY });
-      return result.get(key)!;
+    const entry = (clientId: string) => {
+      if (!result.has(clientId)) result.set(clientId, { ...NO_ACTIVITY });
+      return result.get(clientId)!;
     };
     const worksheets = new Map(this.worksheets.worksheets().map((worksheet) => [worksheet.id, worksheet]));
     for (const worksheet of worksheets.values()) {
-      const activity = entry(worksheet.client);
+      const activity = entry(worksheet.clientId);
       if (worksheet.status === 'open') activity.openWorksheets++;
       if (worksheet.date && worksheet.date > activity.lastDate) activity.lastDate = worksheet.date;
     }
     for (const invoice of this.invoices.invoices()) {
       const worksheet = worksheets.get(invoice.worksheetId);
       if (!worksheet) continue;
-      const activity = entry(worksheet.client);
+      const activity = entry(worksheet.clientId);
       const status = this.invoices.shownStatus(invoice);
       if (status === 'open') activity.openInvoices++;
       if (status === 'sent') activity.sentInvoices++;
@@ -58,7 +56,7 @@ export class ClientActivityService {
     return result;
   });
 
-  of(clientName: string): ClientActivity {
-    return this.byClient().get(nameKey(clientName)) ?? NO_ACTIVITY;
+  of(clientId: string): ClientActivity {
+    return this.byClient().get(clientId) ?? NO_ACTIVITY;
   }
 }

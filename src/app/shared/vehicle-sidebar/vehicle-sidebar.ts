@@ -21,6 +21,7 @@ import { PanelResize } from '../panel-resize/panel-resize';
 import { SnapToGrid } from '../snap-to-grid/snap-to-grid';
 import { PanelWidthService } from '../../core/services/panel-width.service';
 import { panelLeave } from '../panel-leave';
+import { InvoiceShownStatus } from '../../core/models/invoice.model';
 
 /** One card of the list: a vehicle and its client (a worksheet, an invoice…) */
 export interface VehicleCard {
@@ -40,7 +41,7 @@ export interface VehicleCard {
   /** Finished (invoiced worksheet, paid invoice): grey card */
   done?: boolean;
   /** Status chip under the text, e.g. an invoice past its payment term: `status-chip--{status}` */
-  chip?: { status: string; labelKey: string };
+  chip?: { status: InvoiceShownStatus; labelKey: string };
 }
 
 export interface CardBadge {

@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'fillet';
 
 :host {
   display: flex;
@@ -48,11 +49,7 @@
     left: -1px;
     width: calc(var(--cell-size) + 1px);
     height: calc(var(--cell-size) + 1px);
-    background: radial-gradient(
-      circle at 100% 100%,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
+    @include fillet.hollow-corner('100% 100%');
     pointer-events: none;
   }
 

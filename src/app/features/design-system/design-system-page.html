@@ -283,10 +283,7 @@
           </label>
           <label class="field">
             <span class="field__label">{{ 'designSystem.samples.select' | translate }}</span>
-            <select class="input">
-              <option>{{ 'designSystem.samples.option' | translate: { number: 1 } }}</option>
-              <option>{{ 'designSystem.samples.option' | translate: { number: 2 } }}</option>
-            </select>
+            <app-select [value]="selectValue()" [options]="selectOptions" (valueChange)="selectValue.set($event)" />
           </label>
           <label class="field">
             <span class="field__label">{{ 'designSystem.samples.date' | translate }}</span>
@@ -324,7 +321,19 @@
           </label>
           <div class="field">
             <span class="field__label">{{ 'designSystem.samples.combobox' | translate }}</span>
-            <app-combobox [value]="comboValue()" [options]="comboOptions" (valueChange)="comboValue.set($event)" />
+            <!-- As the client of a worksheet: the client who pays cash has its yellow dot -->
+            <span class="client-value">
+              @if (comboValue() === comboCash) {
+                <span class="flag-dot" role="img" [attr.aria-label]="'worksheet.cashPayment' | translate"></span>
+              }
+              <app-combobox
+                [value]="comboValue()"
+                [options]="comboOptions"
+                [marked]="[comboCash]"
+                [markedLabel]="'worksheet.cashPayment' | translate"
+                (valueChange)="comboValue.set($event)"
+              />
+            </span>
             <span class="usage">{{ 'designSystem.samples.comboboxUsage' | translate }}</span>
           </div>
           <label class="field">
@@ -437,6 +446,7 @@
             <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
             <span class="status-chip status-chip--sent">{{ 'invoice.status.sent' | translate }}</span>
             <span class="status-chip status-chip--paid">{{ 'invoice.status.paid' | translate }}</span>
+            <span class="status-chip">{{ 'clients.vehicleArchived' | translate }}</span>
           </span>
         </div>
         <div class="spec">
@@ -464,6 +474,7 @@
           </span>
           <span class="row">
             <span class="problem-badge">4</span>
+            <span class="problem-badge problem-badge--to-do">7</span>
             <button type="button" class="filter-chip">
               {{ 'designSystem.samples.filter' | translate }}
               <app-icon name="close" size="small" />
@@ -489,14 +500,25 @@
             <span class="text-small text-secondary">{{
               'designSystem.states.' + state | translate
             }}</span>
-            <span
-              class="pill"
-              [class.is-hover]="state === 'hover'"
-              [class.pill--active]="state === 'selected'"
-            >
-              <app-icon name="tool" size="small" />
-              {{ 'nav.worksheet' | translate }}
-            </span>
+            @if (state === 'selected') {
+              <!-- As in the header: the current page is a white tab on the dark ground of the
+                   menu, its foot joined to the page -->
+              <span class="menu-sample">
+                <span class="pill menu-sample__current">
+                  <app-icon name="tool" size="small" />
+                  {{ 'nav.worksheet' | translate }}
+                </span>
+                <span class="pill">
+                  <app-icon name="invoice" size="small" />
+                  {{ 'nav.invoice' | translate }}
+                </span>
+              </span>
+            } @else {
+              <span class="pill" [class.is-hover]="state === 'hover'">
+                <app-icon name="tool" size="small" />
+                {{ 'nav.worksheet' | translate }}
+              </span>
+            }
           </div>
         }
         <div class="spec">
@@ -506,29 +528,8 @@
           <span class="pill">
             <app-icon name="cart" size="small" />
             {{ 'nav.shoppingList' | translate }}
-            <span class="problem-badge">3</span>
+            <span class="problem-badge problem-badge--to-do">3</span>
           </span>
-        </div>
-        <hr class="tile__rule" />
-        <div class="spec spec--stacked">
-          <span class="spec__name">
-            <span class="text-strong">{{ 'designSystem.samples.tabs' | translate }}</span>
-            <span class="usage">{{ 'designSystem.samples.tabsUsage' | translate }}</span>
-          </span>
-          <div class="tabs" role="tablist">
-            @for (tab of [1, 2, 3]; track tab) {
-              <button
-                type="button"
-                role="tab"
-                class="tabs__tab"
-                [class.tabs__tab--active]="tabValue() === tab"
-                [attr.aria-selected]="tabValue() === tab"
-                (click)="tabValue.set(tab)"
-              >
-                {{ 'designSystem.samples.tab' | translate: { number: tab } }}
-              </button>
-            }
-          </div>
         </div>
       </section>
 
@@ -574,7 +575,6 @@
                 class="side-card"
                 [class.is-hover]="state === 'hover'"
                 [class.side-card--selected]="state === 'selected'"
-                [class.side-card--done]="state === 'cardDone'"
               >
                 <app-vehicle-logo vehicle="Bus" kind="car" />
                 <span class="side-card__body">
@@ -685,7 +685,7 @@
                   <span class="vehicle-row__more">
                     <button
                       type="button"
-                      class="icon-button vehicle-row__more-button"
+                      class="icon-button icon-button--inline"
                       [attr.aria-label]="'clients.vehicleActions' | translate"
                     >
                       <app-icon name="more" />
@@ -720,6 +720,28 @@
           {{ 'designSystem.components.listRows' | translate }}
         </h2>
         <p class="usage">{{ 'designSystem.samples.listRowsUsage' | translate }}</p>
+        <!-- The title tab with its arrow (global .title-tab-toggle), joined to its rows: the same
+             as the sections of a worksheet and the groups of the side panel -->
+        <div class="row-group">
+          <div class="row-group__head">
+            <h3 class="row-group__title">
+              <button type="button" class="title-tab-toggle" aria-expanded="true">
+                <span class="title-tab">{{ 'clients.invoices' | translate }}</span>
+                <span class="title-tab__chevron"><app-icon name="chevron-down" size="small" /></span>
+              </button>
+            </h3>
+          </div>
+          <div class="row-group__rows">
+            <div class="list-row">
+              <app-vehicle-logo vehicle="Bus" kind="car" />
+              <span class="list-row__main">
+                <span class="text-strong">{{ 'invoice.number' | translate: { number: 42 } }}</span>
+                <span class="text-secondary">Bus · 24.11.2026</span>
+              </span>
+              <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
+            </div>
+          </div>
+        </div>
         @for (state of rowStates; track state) {
           <div class="state-sample">
             <span class="text-small text-secondary">{{

@@ -100,7 +100,7 @@ export class InvoicePage {
 
         const vehicle = worksheet?.vehicle ?? '';
 
-        const client = worksheet?.client ?? '';
+        const client = this.clients.nameOf(worksheet?.clientId);
 
         return {
 
@@ -124,7 +124,7 @@ export class InvoicePage {
 
             this.store.shownStatus(invoice) === 'overdue'
 
-              ? { status: 'overdue', labelKey: 'invoice.status.overdue' }
+              ? { status: 'overdue' as const, labelKey: 'invoice.status.overdue' }
 
               : undefined,
 

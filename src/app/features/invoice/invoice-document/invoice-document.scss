@@ -10,7 +10,7 @@
   margin-inline: auto;
   padding: var(--space-800);
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
 
   @include bp.area-below(bp.$width-sm) {
@@ -140,8 +140,7 @@
 }
 
 .invoice__rate {
-  height: auto;
-  padding-block: var(--space-100);
+  width: var(--control-width-medium);
 }
 
 .invoice__address {

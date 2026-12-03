@@ -42,7 +42,7 @@
           <div appDropdown #sortMenu="appDropdown">
             <button
               type="button"
-              class="icon-button"
+              class="icon-button icon-button--secondary"
               aria-haspopup="menu"
               [attr.aria-expanded]="sortMenu.open()"
               [attr.aria-label]="'common.sortBy' | translate"
@@ -91,18 +91,18 @@
                 <!-- Done items: the tab opens / closes the group (closed at first) -->
                 <button
                   type="button"
-                  class="group__toggle"
+                  class="title-tab-toggle group__toggle"
                   [attr.aria-expanded]="group.expanded"
                   (click)="toggleGroup(group.id, group.expanded)"
                 >
-                  <span class="group__title" appSnap="inline">{{ group.titleKey | translate }}</span>
-                  <span class="icon-button icon-button--secondary group__chevron">
+                  <span class="title-tab" appSnap="inline">{{ group.titleKey | translate }}</span>
+                  <span class="title-tab__chevron">
                     <app-icon name="chevron-down" size="small" />
                   </span>
                   <span class="visually-hidden">{{ group.cards.length }}</span>
                 </button>
               } @else {
-                <span class="group__title" appSnap="inline">{{ group.titleKey | translate }}</span>
+                <span class="title-tab" appSnap="inline">{{ group.titleKey | translate }}</span>
               }
             </h3>
           }

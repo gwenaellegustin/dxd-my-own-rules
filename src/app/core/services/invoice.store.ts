@@ -14,6 +14,7 @@ import {
 import { TemplateSection } from '../models/worksheet-template.model';
 import { Worksheet, parseQuantity } from '../models/worksheet.model';
 import { UndoService } from './undo.service';
+import { todayIso } from '../utils/dates';
 
 /** Fields of an item that can be edited while the invoice is open (note: undefined = deleted) */
 export type EditableItemFields = Partial<Pick<InvoiceItem, 'quantity' | 'price' | 'discount' | 'note' | 'hideNote'>>;
@@ -99,7 +100,7 @@ export class InvoiceStore {
     const known = (id: string | undefined) => !!id && !!company?.hourlyRates.some((rate) => rate.id === id);
     const rateId = known(clientRateId) ? clientRateId! : (company?.defaultRateId ?? '');
     const hourlyPrice = company?.hourlyRates.find((rate) => rate.id === rateId)?.price ?? 0;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIso();
     const number = this.nextNumber(today);
 
     const invoiceSections: InvoiceSection[] = sections.map((section) => ({
@@ -150,7 +151,7 @@ export class InvoiceStore {
 
   /** Sends an open invoice: it becomes read-only and its payment term starts today */
   send(id: string): void {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIso();
     this.patch(id, (invoice) => ({ ...invoice, status: 'sent', sentOn: today }));
     this.history.clear();
   }

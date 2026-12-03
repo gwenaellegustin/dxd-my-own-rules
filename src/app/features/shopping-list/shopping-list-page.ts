@@ -10,6 +10,7 @@ import { PanelsLayout } from '../../layout/panels-layout/panels-layout';
 import { VehicleLogo } from '../../shared/vehicle-logo/vehicle-logo';
 import { Icon } from '../../shared/icon/icon';
 import { VehicleDialog } from '../../shared/vehicle-dialog/vehicle-dialog';
+import { Combobox } from '../../shared/combobox/combobox';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { scrollIntoArea } from '../../shared/scroll-into-area';
 
@@ -26,7 +27,7 @@ interface ShoppingDay {
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [DatePipe, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog, SnapToGrid],
+  imports: [DatePipe, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog, SnapToGrid, Combobox],
   templateUrl: './shopping-list-page.html',
   styleUrl: './shopping-list-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,11 +59,16 @@ export class ShoppingListPage {
   /** New item form */
   protected readonly newLabel = signal('');
   protected readonly newQuantity = signal(1);
-  protected readonly newClientId = signal('');
-  protected readonly newVehicleId = signal('');
-  protected readonly newClientVehicles = computed(() => this.clients.getById(this.newClientId())?.vehicles ?? []);
-  protected readonly sortedClients = computed(() =>
-    [...this.clients.clients()].filter((c) => c.name).sort((a, b) => a.name.localeCompare(b.name)),
+  /** Client and vehicle chosen by name, as on the worksheet (a name not known: none) */
+  protected readonly newClientName = signal('');
+  protected readonly newVehicleName = signal('');
+  protected readonly newClient = computed(() => this.clients.byName(this.newClientName()));
+  /** Its vehicles still brought in (the archived ones are not suggested, as on the worksheet) */
+  protected readonly newVehicleNames = computed(() =>
+    (this.newClient()?.vehicles ?? [])
+      .filter((vehicle) => !vehicle.archived)
+      .map((vehicle) => vehicle.name)
+      .filter(Boolean),
   );
 
   constructor() {
@@ -92,9 +98,9 @@ export class ShoppingListPage {
     this.list.setOrdered(item.id, !item.ordered);
   }
 
-  protected chooseClient(id: string): void {
-    this.newClientId.set(id);
-    this.newVehicleId.set('');
+  protected chooseClient(name: string): void {
+    this.newClientName.set(name);
+    this.newVehicleName.set('');
   }
 
   protected add(event: Event): void {
@@ -104,8 +110,8 @@ export class ShoppingListPage {
     const item = this.list.add({
       label,
       quantity: Math.max(1, this.newQuantity() || 1),
-      clientId: this.newClientId() || undefined,
-      vehicleId: this.newVehicleId() || undefined,
+      clientId: this.newClient()?.id,
+      vehicleId: this.clients.vehicleOf(this.newClient()?.id, this.newVehicleName())?.id,
     });
     this.newLabel.set('');
     this.newQuantity.set(1);

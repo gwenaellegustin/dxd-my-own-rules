@@ -6,8 +6,8 @@
     <label class="field" appSnap data-area="client">
       <span class="field__label">{{ 'worksheet.client' | translate }}</span>
       <span class="client-value">
-        <!-- A client who pays cash: a small red dot before the name -->
-        @if (clients.byName(ws.client)?.cashPayment) {
+        <!-- A client who pays cash: a small yellow dot before the name -->
+        @if (clients.getById(ws.clientId)?.cashPayment) {
           <span
             class="flag-dot"
             role="img"
@@ -16,12 +16,13 @@
           ></span>
         }
         <app-combobox
-          [value]="ws.client"
+          [value]="clientText()"
           [options]="clients.clientNames()"
           [marked]="clients.cashClientNames()"
           [markedLabel]="'worksheet.cashPayment' | translate"
           [disabled]="locked()"
-          (valueChange)="fieldChange.emit({ client: $event })"
+          (valueChange)="clientText.set($event)"
+          (commit)="chooseClient($event)"
         />
       </span>
     </label>
@@ -31,7 +32,7 @@
         <span class="field__label">{{ 'worksheet.vehicle' | translate }}</span>
         <app-combobox
           [value]="ws.vehicle"
-          [options]="clients.vehiclesFor(ws.client)"
+          [options]="clients.vehiclesFor(ws.clientId)"
           [disabled]="locked()"
           (valueChange)="fieldChange.emit({ vehicle: $event })"
         />
@@ -51,7 +52,7 @@
     @if (vehicleFile(); as file) {
       <app-vehicle-dialog
         [vehicle]="file.vehicle"
-        [owner]="ws.client"
+        [owner]="clients.nameOf(ws.clientId)"
         [locked]="locked() || !file.clientId"
         (vehicleChange)="clients.updateVehicle(file.clientId, file.vehicle.id, $event)"
         (renamed)="vehicleRenamed.emit($event)"

@@ -12,7 +12,7 @@ import { Icon } from '../icon/icon';
   template: `
     <button
       type="button"
-      class="icon-button"
+      class="icon-button icon-button--secondary"
       [class.active]="value()"
       [attr.aria-label]="labelKey() | translate"
       [attr.title]="labelKey() | translate"
@@ -44,8 +44,8 @@ import { Icon } from '../icon/icon';
       pointer-events: none;
     }
 
-    .active,
-    .active:hover {
+    .icon-button.active,
+    .icon-button.active:hover {
       background: var(--color-on-background);
       color: var(--color-surface);
     }

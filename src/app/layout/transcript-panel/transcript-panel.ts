@@ -25,6 +25,7 @@ import { TranscriptService } from '../../core/services/transcript.service';
 import { PanelWidthService } from '../../core/services/panel-width.service';
 import { PanelResize } from '../../shared/panel-resize/panel-resize';
 import { panelLeave } from '../../shared/panel-leave';
+import { todayIso } from '../../core/utils/dates';
 
 interface TranscriptDay {
   date: string;
@@ -100,7 +101,7 @@ export class TranscriptPanel {
 
 
   /** yyyy-MM-dd, local time */
-  protected readonly today = new Date().toLocaleDateString('sv');
+  protected readonly today = todayIso();
 
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 

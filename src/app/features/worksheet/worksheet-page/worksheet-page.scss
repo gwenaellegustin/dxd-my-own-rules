@@ -1,3 +1,5 @@
+@use 'fillet';
+
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
   display: contents;
@@ -71,11 +73,7 @@
     left: -1px;
     width: calc(var(--cell-size) + 1px);
     height: calc(var(--cell-size) + 1px);
-    background: radial-gradient(
-      circle at 100% 0,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
+    @include fillet.hollow-corner('100% 0');
     pointer-events: none;
   }
 
@@ -86,41 +84,20 @@
     left: -1px;
     width: calc(var(--cell-size) + 1px);
     height: calc(var(--cell-size) + 1px);
-    background: radial-gradient(
-      circle at 100% 100%,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
+    @include fillet.hollow-corner('100% 100%');
     pointer-events: none;
   }
 }
 
-// Title and arrow: a grey tab and a round tab next to it, touching. Under them, grey down to the
-// lines, from one cell in from the left like their ground; with the band, from the left edge and
-// behind the top left corner too (along the band). After the arrow, a hollow quarter circle of one
-// cell joins the tab to the lines
+// The title tab and its arrow (global .title-tab-toggle), joined to the lines (fillet.tab-join).
+// With the band: grey from the left edge and behind the top left corner too (along the band)
 .section__toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  text-align: left;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right bottom /
-    calc(100% - var(--cell-size)) 50% no-repeat;
+  @include fillet.tab-join;
 
   .work-area__content--band & {
     background:
       linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom / 100% 50% no-repeat,
       linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 50% no-repeat;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: calc(100% - 1px);
-    bottom: -1px;
-    width: calc(var(--cell-size) + 1px);
-    height: calc(var(--cell-size) + 1px);
-    background: radial-gradient(circle at 100% 0, transparent calc(var(--cell-size) - 0.5px), var(--color-neutral) var(--cell-size));
   }
 
   // Closed: nothing under the tab to join. With the band, its left end still sits against it:
@@ -136,43 +113,6 @@
   .work-area__content--band .section--collapsed & {
     background: linear-gradient(var(--color-neutral), var(--color-neutral)) left / var(--cell-size) 100%
       no-repeat;
-  }
-
-  &:hover .section__chevron {
-    background: var(--color-on-background-faint);
-  }
-}
-
-// Width rounded up to whole grid cells (SnapToGrid: --snap-x)
-.section__title {
-  display: inline-flex;
-  align-items: center;
-  height: var(--control-height);
-  padding-inline: calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px))
-    calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px));
-  border-radius: var(--radius-200);
-  background: var(--color-neutral);
-  font-family: var(--font-heading);
-  font-size: var(--font-size-subheading);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-heading);
-}
-
-.section__chevron {
-  display: grid;
-  place-content: center;
-  width: var(--control-height);
-  height: var(--control-height);
-  border-radius: var(--radius-circle);
-  background: var(--color-neutral);
-  transition: background-color var(--transition-fast);
-
-  app-icon {
-    transition: transform var(--transition-fast);
-
-    .section--collapsed & {
-      transform: rotate(-90deg);
-    }
   }
 }
 
@@ -204,11 +144,7 @@
     left: -1px;
     width: calc(var(--cell-size) + 1px);
     height: calc(var(--cell-size) + 1px);
-    background: radial-gradient(
-      circle at 100% 100%,
-      transparent calc(var(--cell-size) - 0.5px),
-      var(--color-neutral) var(--cell-size)
-    );
+    @include fillet.hollow-corner('100% 100%');
     pointer-events: none;
   }
 

@@ -30,6 +30,7 @@ import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carried-over-dialog/carried-over-dialog';
 import { isDesktop } from '../../../core/utils/breakpoints';
 import { FluidLinkService, LinkBox } from '../../../core/services/fluid-link.service';
+import { todayIso } from '../../../core/utils/dates';
 
 @Component({
   selector: 'app-worksheet-page',
@@ -79,10 +80,10 @@ export class WorksheetPage {
   protected readonly cardGroups = computed<VehicleCardGroup[]>(() => {
     const byStatus = this.store.byStatus();
     const cards = (worksheets: Worksheet[]) =>
-      worksheets.map(({ id, vehicle, client, date, status }) => ({
+      worksheets.map(({ id, vehicle, clientId, date, status }) => ({
         id,
         vehicle,
-        client,
+        client: this.clients.nameOf(clientId),
         date,
         lifted: status === 'open',
         done: status === 'invoiced',
@@ -180,7 +181,7 @@ export class WorksheetPage {
 
   /** "Kia Ceed – Fabrice Favre", for the confirmation */
   protected worksheetName(worksheet: Worksheet): string {
-    return [worksheet.vehicle, worksheet.client].filter((part) => part.trim()).join(' – ');
+    return [worksheet.vehicle, this.clients.nameOf(worksheet.clientId)].filter((part) => part.trim()).join(' – ');
   }
 
   /** Deleted (can be undone): the first open worksheet is shown instead */
@@ -267,7 +268,7 @@ export class WorksheetPage {
 
   /** Lines planned but not done, grouped by section; asked before creating the invoice */
   protected createInvoice(worksheet: Worksheet): void {
-    if (!worksheet.client.trim() || !this.hasDoneLine(worksheet)) return;
+    if (!worksheet.clientId || !this.hasDoneLine(worksheet)) return;
     const groups = this.lineGroups(worksheet, (key) => {
       const state = this.lineState(worksheet, key);
       return state.planned && !state.done;
@@ -285,14 +286,14 @@ export class WorksheetPage {
   protected confirmCarryOver(worksheet: Worksheet, { carryOver, done }: CarryOverResult): void {
     for (const key of done) this.store.updateLine(worksheet.id, key, { done: true });
     // Without a date, the worksheet is dated the day it is invoiced
-    const date = worksheet.date || new Date().toLocaleDateString('sv');
+    const date = worksheet.date || todayIso();
     this.store.update(worksheet.id, { carryOver, date, status: 'invoiced' });
     this.carryOverGroups.set(null);
     const updated = this.store.getById(worksheet.id) ?? worksheet;
     const invoice = this.invoices.createFromWorksheet(
       updated,
       this.settings.allSections(),
-      this.clients.byName(updated.client)?.rateId,
+      this.clients.getById(updated.clientId)?.rateId,
     );
     this.router.navigate(['/invoices', invoice.id]);
   }
@@ -324,13 +325,13 @@ export class WorksheetPage {
     const worksheet = this.store.getById(id);
     const vehicle = changes.vehicle;
     if (worksheet && vehicle !== undefined) {
-      let client = changes.client ?? worksheet.client;
+      let clientId = changes.clientId ?? worksheet.clientId;
       const owners = this.clients.ownersOf(vehicle);
-      if (!client.trim() && owners.length === 1) {
-        client = owners[0].name;
-        changes = { ...changes, client };
+      if (!clientId && owners.length === 1) {
+        clientId = owners[0].id;
+        changes = { ...changes, clientId };
       }
-      changes = { ...changes, kind: this.clients.kindOf(client, vehicle) };
+      changes = { ...changes, kind: this.clients.kindOf(clientId, vehicle) };
     }
     this.store.update(id, changes);
   }

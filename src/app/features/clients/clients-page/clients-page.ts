@@ -19,6 +19,8 @@ import { Clearable } from '../../../shared/clearable/clearable';
 import { Icon } from '../../../shared/icon/icon';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
 import { familyName, sameName } from '../../../core/utils/names';
+import { Select } from '../../../shared/select/select';
+import { rateOption } from '../../../core/models/company.model';
 
 
 /**
@@ -42,8 +44,7 @@ import { familyName, sameName } from '../../../core/utils/names';
     Icon,
     MoneyPipe,
     SnapToGrid,
-    Dropdown,
-  ],
+    Dropdown, Select],
   templateUrl: './clients-page.html',
   styleUrl: './clients-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +67,9 @@ export class ClientsPage {
   /** Order of the list: family name (default) or last activity */
   protected readonly sort = signal<string | null>('name');
 
+  /** The hourly rates, as choices */
+  protected readonly rateOptions = computed(() => (this.invoices.company()?.hourlyRates ?? []).map(rateOption));
+
   /** Family name order (last word: "Fabrice Favre" → Favre), or most recent activity first */
   private readonly sortedClients = computed(() => {
     const byName = (a: Client, b: Client) =>
@@ -73,7 +77,7 @@ export class ClientsPage {
     const clients = [...this.clients.clients()];
     if (this.sort() === 'date') {
       return clients.sort(
-        (a, b) => this.activity.of(b.name).lastDate.localeCompare(this.activity.of(a.name).lastDate) || byName(a, b),
+        (a, b) => this.activity.of(b.id).lastDate.localeCompare(this.activity.of(a.id).lastDate) || byName(a, b),
       );
     }
     return clients.sort(byName);
@@ -104,11 +108,10 @@ export class ClientsPage {
     })),
   );
 
+  /** Its worksheets (by client id: a new name changes nothing) */
   private readonly clientWorksheets = computed(() => {
-    const client = this.client();
-    return client?.name.trim()
-      ? this.worksheets.worksheets().filter((worksheet) => sameName(worksheet.client, client.name))
-      : [];
+    const id = this.client()?.id;
+    return id ? this.worksheets.worksheets().filter((worksheet) => worksheet.clientId === id) : [];
   });
 
   /** Vehicles (ids) whose worksheets and invoices are hidden: none when the client changes */
@@ -151,9 +154,6 @@ export class ClientsPage {
     return open ? this.client()?.vehicles.find((vehicle) => vehicle.id === open.id) : undefined;
   });
 
-  /** Client name when its field got the focus (worksheets follow a new name, see onNameCommit) */
-  private nameBefore = '';
-
   /** A client with worksheets (and their invoices) is archived instead of deleted */
   protected readonly hasWorksheets = computed(() => this.clientWorksheets().length > 0);
   protected readonly confirmDelete = signal(false);
@@ -182,7 +182,7 @@ export class ClientsPage {
 
   /** Open worksheets (neutral), invoices to bill, awaiting payment, overdue; none when 0 */
   private badgesOf(client: Client): CardBadge[] {
-    const activity = this.activity.of(client.name);
+    const activity = this.activity.of(client.id);
     const badges: CardBadge[] = [
       { count: activity.openWorksheets, icon: 'tool', tone: 'neutral', labelKey: 'clients.badges.openWorksheets' },
       { count: activity.openInvoices, icon: 'invoice', tone: 'open', labelKey: 'clients.badges.openInvoices' },
@@ -202,17 +202,6 @@ export class ClientsPage {
     const client = this.clients.create();
     this.router.navigate(['/clients', client.id]);
     this.layout().closeSidebarOnSmallScreens();
-  }
-
-  protected onNameFocus(event: Event): void {
-    this.nameBefore = (event.target as HTMLInputElement).value;
-  }
-
-  /** Worksheets refer to their client by name: they follow the new name (when the field is left) */
-  protected onNameCommit(event: Event): void {
-    const name = (event.target as HTMLInputElement).value;
-    this.worksheets.rename('client', this.nameBefore, name);
-    this.nameBefore = name;
   }
 
   /** Archived: kept with its documents, listed under "Archived"; can be restored */
@@ -255,7 +244,7 @@ export class ClientsPage {
 
   /** New worksheet for this vehicle (and this client), then opened */
   protected createWorksheet(client: Client, vehicle: Vehicle): void {
-    const worksheet = this.worksheets.create(vehicle.kind, { client: client.name, vehicle: vehicle.name });
+    const worksheet = this.worksheets.create(vehicle.kind, { clientId: client.id, vehicle: vehicle.name });
     this.router.navigate(['/worksheets', worksheet.id]);
   }
 
@@ -270,7 +259,7 @@ export class ClientsPage {
   }
 
   protected renameVehicle(client: Client, { from, to }: { from: string; to: string }): void {
-    this.worksheets.rename('vehicle', from, to, client.name);
+    this.worksheets.renameVehicle(client.id, from, to);
   }
 
   /** A vehicle added then closed without any information is not kept */

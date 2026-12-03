@@ -5,7 +5,7 @@
   <div class="tools tools--history" role="group" [attr.aria-label]="'header.history' | translate">
     <button
       type="button"
-      class="icon-button"
+      class="icon-button icon-button--secondary"
       [disabled]="!canGoBack()"
       [attr.aria-label]="'header.back' | translate"
       [attr.title]="'header.back' | translate"
@@ -15,7 +15,7 @@
     </button>
     <button
       type="button"
-      class="icon-button"
+      class="icon-button icon-button--secondary"
       [disabled]="!canGoForward()"
       [attr.aria-label]="'header.forward' | translate"
       [attr.title]="'header.forward' | translate"
@@ -26,40 +26,28 @@
   </div>
 </div>
 
-<!-- Right: how the app looks (grid, colours), undo / redo (edits of the whole app), then the user
-     menu (settings, language) -->
-<div class="tools" role="group" [attr.aria-label]="'header.view' | translate">
-  <!-- TEMPORARY: shows / hides the grid of the layout behind the app -->
-  <button
-    type="button"
-    class="icon-button"
-    [attr.aria-pressed]="grid()"
-    [attr.aria-label]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
-    [attr.title]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
-    (click)="toggleGrid()"
-  >
-    <app-icon [name]="grid() ? 'grid-off' : 'grid'" />
-  </button>
-  <!-- TEMPORARY: the status colours of racing flags (yellow: planned, green: done) or the usual ones -->
-  <button
-    type="button"
-    class="icon-button"
-    [attr.aria-pressed]="racing()"
-    [attr.aria-label]="(racing() ? 'header.usualColors' : 'header.racingColors') | translate"
-    [attr.title]="(racing() ? 'header.usualColors' : 'header.racingColors') | translate"
-    (click)="toggleColors()"
-  >
-    <span class="color-toggle" [class.color-toggle--racing]="racing()" aria-hidden="true">
-      <span class="color-toggle__planned"></span>
-      <span class="color-toggle__done"></span>
-    </span>
-  </button>
-</div>
+<!-- Right: the grid (development only), undo / redo (edits of the whole app), then the user menu
+     (settings, language) -->
+<!-- Development only (not in the built app): shows / hides the grid of the layout behind it -->
+@if (devMode) {
+  <div class="tools" role="group" [attr.aria-label]="'header.view' | translate">
+    <button
+      type="button"
+      class="icon-button icon-button--secondary"
+      [attr.aria-pressed]="grid()"
+      [attr.aria-label]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
+      [attr.title]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
+      (click)="toggleGrid()"
+    >
+      <app-icon [name]="grid() ? 'grid-off' : 'grid'" />
+    </button>
+  </div>
+}
 
 <div class="tools" role="group" [attr.aria-label]="'header.edits' | translate">
   <button
     type="button"
-    class="icon-button"
+    class="icon-button icon-button--secondary"
     [disabled]="!history.canUndo()"
     [attr.aria-label]="'header.undo' | translate"
     [attr.title]="'header.undo' | translate"
@@ -69,7 +57,7 @@
   </button>
   <button
     type="button"
-    class="icon-button"
+    class="icon-button icon-button--secondary"
     [disabled]="!history.canRedo()"
     [attr.aria-label]="'header.redo' | translate"
     [attr.title]="'header.redo' | translate"
@@ -82,7 +70,7 @@
 <div class="account" appDropdown #account="appDropdown">
   <button
     type="button"
-    class="account__trigger"
+    class="icon-button icon-button--secondary account__trigger"
     [attr.aria-expanded]="account.open()"
     aria-haspopup="menu"
     [attr.aria-label]="'account.menu' | translate"

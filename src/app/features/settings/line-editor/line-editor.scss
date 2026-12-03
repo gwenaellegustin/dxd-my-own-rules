@@ -3,7 +3,7 @@
   display: flex;
   padding: var(--space-400);
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
 }
 
@@ -65,8 +65,7 @@
   align-self: flex-start;
 }
 
+// The button adding a field and its menu (global .dropdown, .dropdown-menu)
 .add-field {
   align-self: flex-start;
-  width: auto;
-  color: var(--color-on-background-soft);
 }

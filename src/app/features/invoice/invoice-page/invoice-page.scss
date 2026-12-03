@@ -5,12 +5,12 @@
   display: contents;
 }
 
+// Its parts a cell apart, one cell above them, like the other pages (global .page-content)
 .content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
+  gap: var(--space-800);
+  padding: var(--space-800) var(--space-400) var(--page-bottom-space);
 
   // On paper the page margins are enough (no blank page from the space under the content)
   @media print {

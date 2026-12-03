@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, isDevMode, signal } from '@angular/core';
 import { Location, UpperCasePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -42,17 +42,13 @@ export class AppHeader {
   protected readonly canGoBack = signal(true);
   protected readonly canGoForward = signal(true);
 
-  /** TEMPORARY: the grid of the layout shown behind the app (class show-grid on <html>), remembered */
-  protected readonly grid = signal(readPreference('grid') !== 'off');
-  /**
-   * TEMPORARY: the status colours of racing flags, yellow for planned, green for done (class
-   * racing-colors on <html>, see _tokens.scss), instead of the usual ones; remembered
-   */
-  protected readonly racing = signal(readPreference('colors') === 'racing');
+  /** Development only: the button of the grid is not in the built app */
+  protected readonly devMode = isDevMode();
+  /** The grid of the layout shown behind the app (class show-grid on <html>), remembered; never in the built app */
+  protected readonly grid = signal(this.devMode && readPreference('grid') !== 'off');
 
   constructor() {
     effect(() => document.documentElement.classList.toggle('show-grid', this.grid()));
-    effect(() => document.documentElement.classList.toggle('racing-colors', this.racing()));
 
     inject(Router)
       .events.pipe(
@@ -72,8 +68,4 @@ export class AppHeader {
     writePreference('grid', this.grid() ? null : 'off');
   }
 
-  protected toggleColors(): void {
-    this.racing.update((racing) => !racing);
-    writePreference('colors', this.racing() ? 'racing' : null);
-  }
 }

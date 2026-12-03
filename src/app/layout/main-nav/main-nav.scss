@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'fillet';
 
 // The pages, on the left (the free space of the header is after back / forward; on phones,
 // where back / forward are hidden, after the pages)
@@ -83,20 +84,12 @@
 
   &::before {
     right: calc(100% - 1px);
-    background: radial-gradient(
-      circle at 0 0,
-      transparent calc(var(--radius-200) - 0.5px),
-      var(--color-surface) var(--radius-200)
-    );
+    @include fillet.hollow-corner('0 0', var(--color-surface), var(--radius-200));
   }
 
   &::after {
     left: calc(100% - 1px);
-    background: radial-gradient(
-      circle at 100% 0,
-      transparent calc(var(--radius-200) - 0.5px),
-      var(--color-surface) var(--radius-200)
-    );
+    @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
   }
 
   &--first {
@@ -107,19 +100,20 @@
     opacity: 0;
   }
 
+  // The edge on its way goes ahead, the other one follows (tokens --transition-tab-*)
   &--forward {
     transition:
-      --current-right 300ms cubic-bezier(0.3, 0, 0.2, 1),
-      --current-left 420ms cubic-bezier(0.6, 0, 0.2, 1) 60ms,
-      border-top-left-radius 200ms ease,
+      --current-right var(--transition-tab-lead),
+      --current-left var(--transition-tab-follow),
+      border-top-left-radius var(--transition-panel),
       opacity var(--transition-fast);
   }
 
   &--backward {
     transition:
-      --current-left 300ms cubic-bezier(0.3, 0, 0.2, 1),
-      --current-right 420ms cubic-bezier(0.6, 0, 0.2, 1) 60ms,
-      border-top-left-radius 200ms ease,
+      --current-left var(--transition-tab-lead),
+      --current-right var(--transition-tab-follow),
+      border-top-left-radius var(--transition-panel),
       opacity var(--transition-fast);
   }
 

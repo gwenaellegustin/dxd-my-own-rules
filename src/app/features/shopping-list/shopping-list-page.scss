@@ -5,16 +5,7 @@
   display: contents;
 }
 
-// The days one under the other, a cell apart (like the sections of a worksheet)
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-800);
-  max-width: calc(var(--page-max-width) + 2 * var(--space-400));
-  margin-inline: auto;
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
-}
+// The days one under the other: global .page-content (styles.scss)
 
 // One item (a row, global .list-row): ordered checkbox, quantity × label, links, delete. Clicking
 // it checks / unchecks it
@@ -30,11 +21,6 @@
 }
 
 // One cell, like the buttons of a line of the worksheet: the row stays two cells high
-.item__remove {
-  width: var(--control-height-inline);
-  height: var(--control-height-inline);
-}
-
 .item__main {
   flex: 1;
   min-width: 0;
@@ -86,7 +72,7 @@
 }
 
 .item__quantity-input {
-  width: calc(1.5 * var(--control-height));
+  width: var(--control-width-quantity);
   flex: none;
   font-variant-numeric: tabular-nums;
 }
@@ -98,5 +84,5 @@
 
 .item__text-input {
   flex: 1;
-  min-width: 8rem;
+  min-width: var(--control-width-small);
 }

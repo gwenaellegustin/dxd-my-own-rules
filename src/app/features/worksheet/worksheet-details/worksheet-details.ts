@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon, IconName } from '../../../shared/icon/icon';
 import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
@@ -12,7 +12,7 @@ import { isLocked } from '../../../core/services/worksheet.store';
 import { Damage, DamageType, Worksheet } from '../../../core/models/worksheet.model';
 import { Vehicle } from '../../../core/models/client.model';
 
-type EditableField = 'client' | 'vehicle' | 'date' | 'kilometers' | 'hours' | 'comments';
+type EditableField = 'clientId' | 'vehicle' | 'date' | 'kilometers' | 'hours' | 'comments';
 
 interface DamageLegend {
   type: DamageType;
@@ -53,6 +53,20 @@ export class WorksheetDetails {
   /** Damage type selected in the legend; clicking the diagram then places a marker */
   protected readonly activeDamage = signal<DamageType | null>(null);
 
+  /**
+   * Text of the client field: the client's name, or the name being typed. The client is chosen
+   * when a name is picked or the field is left (see chooseClient)
+   */
+  protected readonly clientText = linkedSignal(() => this.clients.nameOf(this.worksheet().clientId));
+
+  /** The client of that name, or a new client of that name when none has it; none when empty */
+  protected chooseClient(name: string): void {
+    if (this.locked()) return;
+    const clientId = this.clients.idForName(name);
+    if (clientId !== this.worksheet().clientId) this.fieldChange.emit({ clientId });
+    this.clientText.set(this.clients.nameOf(clientId));
+  }
+
   /** Invoiced worksheet: read-only (its invoice can still be opened, its vehicle info viewed) */
   protected readonly locked = computed(() => isLocked(this.worksheet()));
 
@@ -81,15 +95,13 @@ export class WorksheetDetails {
 
   /** Opens the vehicle file, created when the worksheet's vehicle is not known yet */
   protected openVehicle(): void {
-    const { client, vehicle } = this.worksheet();
-    const known = this.clients.vehicleOf(client, vehicle);
-    const owner = this.clients.byName(client);
-    const ref =
-      known && owner
-        ? { clientId: owner.id, vehicleId: known.id }
-        : this.locked()
-          ? null
-          : this.clients.ensureVehicle(client, vehicle);
+    const { clientId, vehicle } = this.worksheet();
+    const known = this.clients.vehicleOf(clientId, vehicle);
+    const ref = known
+      ? { clientId, vehicleId: known.id }
+      : this.locked()
+        ? null
+        : this.clients.ensureVehicle(clientId, vehicle);
     this.vehicleRef.set(ref ?? { clientId: '', vehicleId: '' });
   }
 
