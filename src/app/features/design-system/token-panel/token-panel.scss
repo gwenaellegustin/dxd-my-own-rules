@@ -58,8 +58,9 @@
 .group__chevron {
   transition: transform var(--transition-fast);
 
+  // Closed: pointing up, like chevron-up on the closed accordions (<details> keeps its own state)
   .group:not([open]) & {
-    transform: rotate(-90deg);
+    transform: rotate(180deg);
   }
 }
 

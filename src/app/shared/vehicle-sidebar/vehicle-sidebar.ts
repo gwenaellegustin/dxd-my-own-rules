@@ -85,8 +85,6 @@ export class VehicleSidebar {
   readonly titleKey = input.required<string>();
   /** Placeholder of the search, saying what it looks in ("Search worksheets") */
   readonly searchKey = input('common.search');
-  /** Icon of the panel button (open and collapsed) */
-  readonly icon = input.required<IconName>();
   readonly groups = input.required<VehicleCardGroup[]>();
   readonly selectedId = input<string | null>(null);
   readonly open = input(true);

@@ -536,7 +536,7 @@ button {
     }
   }
 
-  // Dark: opens / closes a panel, adds an item
+  // Dark: the account menu, removing the photo of a registration document
   &--primary {
     background: var(--color-on-background-soft);
     color: var(--color-surface);
@@ -783,7 +783,7 @@ button {
 // Title tab: the title of a group of lines (section of the worksheet, group of the side panel,
 // group of rows). A grey pill in the title font, its width rounded up to whole grid cells
 // (appSnap="inline"); a group that opens / closes has a round grey tab with an arrow touching
-// it, both in one button (.title-tab-toggle), the arrow turned when it is closed. Joined to its
+// it, both in one button (.title-tab-toggle): chevron-down when open, chevron-up when closed. Joined to its
 // lines: fillet.tab-join
 // ---------------------------------------------------------------------------
 
@@ -821,14 +821,6 @@ button {
   border-radius: var(--radius-circle);
   background: var(--color-neutral);
   transition: background-color var(--transition-fast);
-
-  app-icon {
-    transition: transform var(--transition-fast);
-
-    [aria-expanded='false'] & {
-      transform: rotate(-90deg);
-    }
-  }
 }
 
 // The ground is one cell in from all the edges, like under the fields of the worksheet: the gaps

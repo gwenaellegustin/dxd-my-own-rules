@@ -3,7 +3,6 @@
     sidebar
     titleKey="clients.title"
     searchKey="clients.search"
-    icon="person"
     emptyKey="clients.empty"
     newLabelKey="clients.new"
     untitledKey="clients.untitled"
@@ -255,7 +254,7 @@
               <span class="title-tab" appSnap="inline">{{
                 'clients.openWorksheets' | translate
               }}</span>
-              <span class="title-tab__chevron"><app-icon name="chevron-down" size="small" /></span>
+              <span class="title-tab__chevron"><app-icon [name]="worksheetsOpen ? 'chevron-down' : 'chevron-up'" size="small" /></span>
             </button>
           </h3>
         </div>
@@ -292,7 +291,7 @@
               <span class="title-tab" appSnap="inline">{{
                 'clients.invoices' | translate
               }}</span>
-              <span class="title-tab__chevron"><app-icon name="chevron-down" size="small" /></span>
+              <span class="title-tab__chevron"><app-icon [name]="invoicesOpen ? 'chevron-down' : 'chevron-up'" size="small" /></span>
             </button>
           </h3>
         </div>

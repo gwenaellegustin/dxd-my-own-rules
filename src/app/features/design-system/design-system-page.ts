@@ -42,11 +42,14 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'back',
       'forward',
       'chevron-down',
+      'chevron-up',
       'chevron-right',
       'menu',
       'more',
       'left-panel-close',
+      'left-panel-open',
       'right-panel-close',
+      'right-panel-open',
     ],
   },
   {
@@ -162,7 +165,7 @@ export class DesignSystemPage {
     // Always with an icon in the app (add a line, an option, a rule in the settings)
     { key: 'subtle', cls: 'button-subtle', lead: 'plus-circle' },
     { key: 'icon', cls: 'icon-button', icon: 'note', iconSize: 'medium' },
-    { key: 'iconPrimary', cls: 'icon-button icon-button--primary', icon: 'left-panel-close', iconSize: 'large' },
+    { key: 'iconPrimary', cls: 'icon-button icon-button--primary', icon: 'delete', iconSize: 'large' },
     // Next to a search (sort, date), in the header (history, undo / redo)
     { key: 'iconSecondary', cls: 'icon-button icon-button--secondary', icon: 'sort', iconSize: 'medium' },
     // One cell, inside a line (note / delete, menu of a vehicle, rollback)
