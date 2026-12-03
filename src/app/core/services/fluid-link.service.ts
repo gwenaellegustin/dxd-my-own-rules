@@ -27,6 +27,8 @@ export interface LinkOptions {
    * breaks when disconnected or when an end leaves the page
    */
   follow?: boolean;
+  /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
+  onBreak?: () => void;
 }
 
 type Phase = 'pending' | 'in' | 'shown' | 'out';
@@ -36,6 +38,7 @@ interface Link {
   /** The left end joins the link by its right side, the right end by its left side */
   ends: [LinkEnd, LinkEnd];
   follow: boolean;
+  onBreak?: () => void;
   phase: Phase;
   /** Start of the phase (ms) */
   start: number;
@@ -50,6 +53,8 @@ interface Link {
   clips: [HTMLElement[], HTMLElement[]];
   /** Breaking, it goes into that end (its panel closing) */
   toward?: Side;
+  /** What is between the ends (a field, the damage diagram…): the link passes under them */
+  under: HTMLElement[];
   path?: SVGPathElement;
   cut?: SVGPathElement;
   mask?: SVGMaskElement;
@@ -112,12 +117,13 @@ export class FluidLinkService {
    * them. Replaces the link of the same key (one breaks while the other grows). Unless it
    * `follow`s them, the link breaks as soon as one of them moves.
    */
-  connect(key: string, left: LinkEnd, right: LinkEnd, { follow = false }: LinkOptions = {}): void {
+  connect(key: string, left: LinkEnd, right: LinkEnd, { follow = false, onBreak }: LinkOptions = {}): void {
     this.disconnect(key);
     this.links.push({
       key,
       ends: [left, right],
       follow,
+      onBreak,
       phase: 'pending',
       start: performance.now(),
       from: 0,
@@ -125,6 +131,7 @@ export class FluidLinkService {
       stableFrames: 0,
       last: null,
       clips: [clipsOf(left.element), clipsOf(right.element)],
+      under: [],
     });
     this.run();
   }
@@ -184,7 +191,10 @@ export class FluidLinkService {
     this.render(link);
   }
 
-  /** Both ends visible, facing each other at the same height (one cell at least), nothing between */
+  /**
+   * Both ends visible, facing each other at the same height (one cell at least). What is between
+   * them is noted: the link passes under it
+   */
   private canJoin(link: Link): boolean {
     const shape = this.shape(link);
     if (shape.bottom - shape.top < cellSize() || shape.r.left < shape.l.right - 0.5) return false;
@@ -195,26 +205,31 @@ export class FluidLinkService {
       const rect = end.element.getBoundingClientRect();
       return rect.top >= ranges[i][0] - 1 && rect.bottom <= ranges[i][1] + 1;
     });
-    return whole && !this.obstructed(link, shape);
+    if (whole) link.under = this.between(link, shape);
+    return whole;
   }
 
   /**
-   * Something else between the ends, e.g. a field next to the one to join: in the area of each
-   * end (its panel), only that end or what holds it may be found there
+   * What is between the ends, e.g. the field next to the one joined, the damage diagram: in the
+   * area of each end (its panel), what is found there apart from that end and what holds it. For
+   * each one, the nearest box that shows (a background, a border, a picture), or the text itself
    */
-  private obstructed(link: Link, shape: Shape): boolean {
-    const [left, right] = link.ends.map((end) => end.element);
-    const [leftArea, rightArea] = link.clips.map((clips) => clips[0]);
+  private between(link: Link, shape: Shape): HTMLElement[] {
+    const found = new Set<HTMLElement>();
     const height = shape.bottom - shape.top;
     for (let x = shape.l.right + 2; x < shape.r.left - 1; x += 6) {
       for (const y of [shape.top + height / 4, shape.top + height / 2, shape.bottom - height / 4]) {
         const hit = document.elementFromPoint(x, y);
-        if (!hit) continue;
-        if (leftArea?.contains(hit) && !hit.contains(left)) return true;
-        if (rightArea?.contains(hit) && !hit.contains(right)) return true;
+        if (!(hit instanceof HTMLElement)) continue;
+        link.ends.forEach((end, i) => {
+          const area = link.clips[i][0];
+          if (!area?.contains(hit) || hit.contains(end.element)) return;
+          const box = shownBox(hit, end.element);
+          if (box) found.add(box);
+        });
       }
     }
-    return false;
+    return [...found];
   }
 
   private break(link: Link, now: number, toward?: Side): void {
@@ -222,12 +237,21 @@ export class FluidLinkService {
     link.start = now;
     link.from = link.progress;
     link.toward = toward;
+    this.letGo(link);
   }
 
   private remove(link: Link): void {
     this.links = this.links.filter((l) => l !== link);
     link.path?.remove();
     link.mask?.remove();
+    // Removed while joined (an end left the page): it lets go too; never joined: nothing to tell
+    if (link.phase === 'in' || link.phase === 'shown') this.letGo(link);
+  }
+
+  private letGo(link: Link): void {
+    const onBreak = link.onBreak;
+    link.onBreak = undefined;
+    onBreak?.();
   }
 
   /** Both ends (live: the link follows them) and their visible parts */
@@ -246,11 +270,15 @@ export class FluidLinkService {
     // Going into one end: the other one lets go first
     const p = link.progress;
     const [left, right] = link.toward === 'left' ? [p, p ** 3] : link.toward === 'right' ? [p ** 3, p] : [p, p];
-    link.path!.setAttribute('d', drop(shape, left, right, cellSize()));
-    const cut = link.ends
-      .map((end, i) => (end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, 0.5)))
-      .join(' ');
-    link.cut!.setAttribute('d', cut);
+    const solid = link.ends.map((end) => !!end.box) as [boolean, boolean];
+    link.path!.setAttribute('d', drop(shape, left, right, cellSize(), solid));
+    // Cut out on their very edge: the link never covers their border
+    const ends = link.ends.map((end, i) => (end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, 0)));
+    // It passes under what is between them (cut out), over the pictures
+    const under = link.under
+      .filter((element) => element.isConnected)
+      .map((element) => roundedRect(boxOf({ element }), 0));
+    link.cut!.setAttribute('d', [...ends, ...under].join(' '));
   }
 
   private create(link: Link): void {
@@ -283,7 +311,7 @@ export class FluidLinkService {
  * smoothly (metaballs). At 1 the lobes reach so far that the neck is straight. Hollow corners
  * round the neck into the edges of the ends that go on above or under it.
  */
-function drop(shape: Shape, pL: number, pR: number, cell: number): string {
+function drop(shape: Shape, pL: number, pR: number, cell: number, solid: [boolean, boolean]): string {
   const { l, r } = shape;
   const half = (shape.bottom - shape.top) / 2;
   if (half <= 0.5 || Math.max(pL, pR) <= 0.001) return '';
@@ -328,7 +356,8 @@ function drop(shape: Shape, pL: number, pR: number, cell: number): string {
       const radius = Math.min(cell, 0.35 * (end === 'left' ? outL : outR), room);
       if (radius < 0.5) continue;
       const corner = cornerOf(box, end, side);
-      const points = hollowCorner(edge, line, radius, corner, end === 'left' ? 1 : -1, side, half);
+      const kept = solid[end === 'left' ? 0 : 1];
+      const points = hollowCorner(edge, line, radius, corner, end === 'left' ? 1 : -1, side, half, kept);
       if (points) shapes.push(points);
     }
   }
@@ -339,7 +368,8 @@ function drop(shape: Shape, pL: number, pR: number, cell: number): string {
  * A hollow corner of `radius` joining the neck (its edge on the line y = `line`) to the edge of
  * an end at x = `edge`, straight or along its round corner. Worked out in a frame where u goes
  * from the edge into the gap (`dirX`) and v from the line away from the neck (`dirY`); it goes on
- * into the end (cut out with it) and into the neck, so no light seam shows.
+ * into the end and into the neck, so no light seam shows: under its round corner when the end is
+ * cut out with it, else only 1px (the band of a page: never past it, over what is next to it).
  */
 function hollowCorner(
   edge: number,
@@ -349,6 +379,7 @@ function hollowCorner(
   dirX: 1 | -1,
   dirY: 1 | -1,
   depth: number,
+  solid: boolean,
 ): Point[] | null {
   const at = (u: number, v: number): Point => [edge + dirX * u, line + dirY * v];
   // Centre of the round corner of the end, from the line (beyond it: positive)
@@ -379,7 +410,7 @@ function hollowCorner(
     const angle = start + (sweep * i) / 12;
     points.push(at(centreU + radius * Math.cos(angle), radius + radius * Math.sin(angle)));
   }
-  const inside = -corner.radius - 1;
+  const inside = solid ? Math.min(touch[0], 0) - 1 : -corner.radius - 1;
   points.push(at(inside, touch[1]), at(inside, -depth), at(centreU, -depth));
   return points;
 }
@@ -456,6 +487,29 @@ function radiusPx(value: string, rect: DOMRect): number {
   const amount = parseFloat(first) || 0;
   const px = first.endsWith('%') ? (amount / 100) * Math.min(rect.width, rect.height) : amount;
   return Math.min(px, rect.width / 2, rect.height / 2);
+}
+
+/**
+ * The box that shows of what is at a point: the hit element or its nearest parent with a
+ * background or a border (not one holding `end`); else the hit itself if it is text or an icon (a
+ * box without anything inside it), never an empty area. None for a picture (the damage diagram):
+ * the link goes over it
+ */
+function shownBox(hit: HTMLElement, end: HTMLElement): HTMLElement | null {
+  if (hit instanceof HTMLImageElement || hit.querySelector(':scope > img')) return null;
+  for (let element: HTMLElement | null = hit; element && !element.contains(end); element = element.parentElement) {
+    if (shows(element)) return element;
+  }
+  return hit.childElementCount === 0 ? hit : null;
+}
+
+function shows(element: HTMLElement): boolean {
+  const style = getComputedStyle(element);
+  if (style.backgroundImage !== 'none') return true;
+  if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(style.backgroundColor)) return true;
+  return (['Top', 'Right', 'Bottom', 'Left'] as const).some(
+    (side) => parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none',
+  );
 }
 
 /** The areas that cut an element: its scrolling ancestors, nearest first */

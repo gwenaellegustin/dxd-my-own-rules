@@ -927,6 +927,13 @@ button {
   width: calc(var(--control-width-small) + var(--field-button-size));
 }
 
+// Element shown from a transcript change (HighlightService), joined to the card of the change:
+// its border dark, as when it has the focus (html: over the borders of the components)
+html .is-highlighted {
+  border-color: var(--color-on-background);
+  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-on-background);
+}
+
 // Red notification badge: something needs an answer (transcript)
 .problem-badge {
   display: inline-flex;

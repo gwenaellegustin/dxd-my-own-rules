@@ -16,7 +16,8 @@ const STABLE_FRAMES = 5;
  * change refers to. Elements are found by their `data-area` attribute. Shown from the card of the
  * change: brought level with the card and joined to it by a fluid link (FluidLinkService), which
  * breaks as soon as one of them moves (the worksheet or the transcript scrolled), or at the next
- * click anywhere. The element keeps the class is-highlighted until then (no style of its own).
+ * click anywhere. The element keeps the class is-highlighted until then (its border dark, as when
+ * it has the focus); not joined (it cannot be), until the next click.
  */
 @Injectable({ providedIn: 'root' })
 export class HighlightService {
@@ -28,6 +29,8 @@ export class HighlightService {
 
   async show(target: TranscriptTarget, area: string, from?: HTMLElement): Promise<void> {
     const request = ++this.request;
+    // Another page has its own transcript panel: the card is found there again by its name
+    const card = from?.closest('[data-change]')?.getAttribute('data-change');
     const route =
       target.type === 'shopping-list'
         ? ['/shopping-list']
@@ -35,6 +38,9 @@ export class HighlightService {
     await this.router.navigate(route);
     const element = await this.find(area);
     if (!element || request !== this.request) return;
+    if (!from?.isConnected && card) {
+      from = this.document.querySelector<HTMLElement>(`[data-change="${CSS.escape(card)}"] .change`) ?? undefined;
+    }
 
     this.clear();
     element.classList.add(HIGHLIGHT_CLASS);
@@ -47,7 +53,10 @@ export class HighlightService {
     }
     await this.align(element, from);
     if (request === this.request && element.classList.contains(HIGHLIGHT_CLASS)) {
-      this.links.connect('highlight', { element }, { element: from });
+      // The link gone (the worksheet or the transcript scrolled), the element is no longer shown
+      this.links.connect('highlight', { element }, { element: from }, {
+        onBreak: () => element.classList.remove(HIGHLIGHT_CLASS),
+      });
     }
   }
 

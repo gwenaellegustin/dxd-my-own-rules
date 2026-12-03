@@ -93,7 +93,7 @@
                   }
                   <!-- What was changed: click to open the worksheet / invoice on that element -->
                   @for (change of message.changes ?? []; track $index) {
-                    <app-transcript-change [change]="change" (show)="show(change, $event)" />
+                    <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
                   }
                 </div>
               </div>
