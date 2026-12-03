@@ -79,8 +79,8 @@
     "id": "msg-5",
     "userId": "user-1",
     "text": {
-      "en": "Oil change done with three and a half litres of 5W30, the oil filter is a 1566.",
-      "fr": "Vidange faite avec trois litres et demi de 5W30, le filtre à huile c’est un 1566."
+      "en": "The oil filter for Fabrice's Kia is reference 1566.",
+      "fr": "Le filtre à huile de la Kia de Fabrice est la référence 1566."
     },
     "timestamp": "2026-11-06T14:05:00",
     "worksheetId": "ws-1006"
@@ -88,38 +88,12 @@
   {
     "id": "msg-6",
     "text": {
-      "en": "Engine oil and oil filter marked as done on Fabrice's Kia worksheet.",
-      "fr": "Huile moteur et filtre à huile cochés « Fait » sur la fiche de la Kia de Fabrice."
+      "en": "Oil filter reference 1566 noted on Fabrice's Kia worksheet.",
+      "fr": "Référence 1566 du filtre à huile notée sur la fiche de la Kia de Fabrice."
     },
     "timestamp": "2026-11-06T14:05:03",
     "worksheetId": "ws-1006",
     "changes": [
-      {
-        "target": {
-          "type": "worksheet",
-          "id": "ws-1006"
-        },
-        "area": "line:engineOil",
-        "labelKey": "template.fluids.engineOil",
-        "before": "",
-        "after": "5W30 · 3.50",
-        "statusBefore": "planned",
-        "statusAfter": "done",
-        "patch": {
-          "before": {
-            "done": false,
-            "values": {},
-            "quantity": ""
-          },
-          "after": {
-            "done": true,
-            "values": {
-              "grade": "5W30"
-            },
-            "quantity": "3.50"
-          }
-        }
-      },
       {
         "target": {
           "type": "worksheet",
@@ -130,14 +104,14 @@
         "before": "",
         "after": "1566",
         "statusBefore": "planned",
-        "statusAfter": "done",
+        "statusAfter": "planned",
         "patch": {
           "before": {
             "done": false,
             "note": ""
           },
           "after": {
-            "done": true,
+            "done": false,
             "note": "1566"
           }
         }
@@ -193,7 +167,7 @@
     "userId": "user-1",
     "text": {
       "en": "Note that some parts have rusted.",
-      "fr": "Note qu’il y a des éléments qui ont rouillé."
+      "fr": "Note qu’il y a des éléments qui ont rouillé sur la moto de Corentin."
     },
     "timestamp": "2026-11-16T07:48:00",
     "worksheetId": "ws-1007"
@@ -436,6 +410,137 @@
             "clientId": "client-1",
             "vehicleId": "vehicle-1",
             "ordered": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "msg-13",
+    "userId": "user-1",
+    "text": {
+      "en": "For Fabrice's Kia, which oil filter reference was used?",
+      "fr": "Pour la Kia de Fabrice, quelle référence de filtre à huile a été utilisée ?"
+    },
+    "timestamp": "2026-11-16T09:05:00",
+    "worksheetId": "ws-1006"
+  },
+  {
+    "id": "msg-14",
+    "text": {
+      "en": "Oil filter 1566 was recorded in the Kia worksheet.",
+      "fr": "Le filtre à huile 1566 est bien enregistré dans la fiche de la Kia."
+    },
+    "timestamp": "2026-11-16T09:05:03",
+    "worksheetId": "ws-1006"
+  },
+  {
+    "id": "msg-19",
+    "userId": "user-1",
+    "text": {
+      "en": "Engine oil and oil filter done on Fabrice's Kia.",
+      "fr": "Huile moteur et filtre à huile faits sur la Kia de Fabrice."
+    },
+    "timestamp": "2026-11-16T09:10:00",
+    "worksheetId": "ws-1006"
+  },
+  {
+    "id": "msg-20",
+    "text": {
+      "en": "Engine oil and oil filter marked as done on Fabrice's Kia worksheet.",
+      "fr": "Huile moteur et filtre à huile cochés « Fait » sur la fiche de la Kia de Fabrice."
+    },
+    "timestamp": "2026-11-16T09:10:03",
+    "worksheetId": "ws-1006",
+    "changes": [
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1006"
+        },
+        "area": "line:engineOil",
+        "labelKey": "template.fluids.engineOil",
+        "before": "",
+        "after": "5W30 · 3.50",
+        "statusBefore": "planned",
+        "statusAfter": "done",
+        "patch": {
+          "before": {
+            "done": false,
+            "values": {},
+            "quantity": ""
+          },
+          "after": {
+            "done": true,
+            "values": {
+              "grade": "5W30"
+            },
+            "quantity": "3.50"
+          }
+        }
+      },
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1006"
+        },
+        "area": "line:oilFilter",
+        "labelKey": "template.parts.oilFilter",
+        "before": "1566",
+        "after": "1566",
+        "statusBefore": "planned",
+        "statusAfter": "done",
+        "patch": {
+          "before": {
+            "done": false,
+            "note": "1566"
+          },
+          "after": {
+            "done": true,
+            "note": "1566"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "msg-17",
+    "userId": "user-1",
+    "text": {
+      "en": "I started the pressure check on the bus and was interrupted; add it to the note.",
+      "fr": "J’ai commencé le contrôle des pressions sur le Bus et j’ai été interrompu ; ajoute la note."
+    },
+    "timestamp": "2026-11-16T10:12:00",
+    "worksheetId": "ws-1008"
+  },
+  {
+    "id": "msg-18",
+    "text": {
+      "en": "Interrupted pressure check recorded on Matthieu's Bus worksheet.",
+      "fr": "Contrôle des pressions interrompu enregistré sur la fiche du Bus de Matthieu."
+    },
+    "timestamp": "2026-11-16T10:12:03",
+    "worksheetId": "ws-1008",
+    "changes": [
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1008"
+        },
+        "area": "line:wheelChange",
+        "labelKey": "template.labour.wheelChange",
+        "before": "",
+        "after": "Pression checkée, mais doute sur roue avant droite",
+        "statusBefore": "planned",
+        "statusAfter": "planned",
+        "patch": {
+          "before": {
+            "done": false,
+            "note": ""
+          },
+          "after": {
+            "done": false,
+            "note": "Pression checkée, mais doute sur roue avant droite"
           }
         }
       }
