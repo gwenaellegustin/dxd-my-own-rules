@@ -942,7 +942,8 @@ html .is-highlighted {
   min-width: var(--badge-size);
   height: var(--badge-size);
   padding: 0 var(--space-100);
-  border-radius: var(--radius-100);
+  // Round (a pill for a longer number)
+  border-radius: calc(var(--badge-size) / 2);
   background: var(--color-error);
   color: var(--color-surface);
   font-size: var(--font-size-small);

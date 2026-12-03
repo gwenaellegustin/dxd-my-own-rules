@@ -68,7 +68,7 @@
   // ---- Radius -------------------------------------------------------------
   // Pills: everything is rounded by one cell of the grid (half the height of a control), so
   // two pills side by side meet on round ends; only the small marks inside a control are square
-  --radius-100: 2px; // small parts inside a control (checkbox, notification badge)
+  --radius-100: 2px; // small parts inside a control (checkbox)
   --radius-200: var(--cell-size); // default: cards, fields, buttons, chips, menus, dialogs, images, chat bubbles
   --radius-circle: 50%;
 
