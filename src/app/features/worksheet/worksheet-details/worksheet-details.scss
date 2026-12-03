@@ -83,13 +83,12 @@
   }
 }
 
-// Actions of the page, then the damage diagram
+// Actions of the page, then the damage diagram right under them
 .aside {
   flex: none;
   width: var(--damage-diagram-width);
   display: flex;
   flex-direction: column;
-  gap: var(--space-800);
 
   @include bp.area-below(bp.$width-sm) {
     width: 100%;
