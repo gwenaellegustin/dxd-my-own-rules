@@ -50,8 +50,9 @@
   }
 }
 
-// The current page, a white pill over the links (MainNav.placeCurrent), letting the clicks
-// through. Going to another page, it flows like a drop: its front edge goes first, the back one
+// The current page, a white tab over the links (MainNav.placeCurrent), letting the clicks
+// through: round on top, its foot joined to the page under the header (the dark ground rounds
+// into it on both sides, hollow quarter circles of one cell). Going to another page, it flows like a drop: its front edge goes first, the back one
 // follows, so it stretches, then gathers on the new page. None for a page out of the menu
 // (settings)
 .pills__current {
@@ -61,11 +62,42 @@
   z-index: 1;
   width: calc(var(--current-right) - var(--current-left));
   height: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-200);
+  border-radius: var(--radius-200) var(--radius-200) 0 0;
   background: var(--color-surface);
+  // 1px of white around it: the dark ground of the menu does not show as a thin line along its
+  // edges (its foot, the round ends of the menu) at fractional sizes
+  box-shadow: 0 0 0 1px var(--color-surface);
   pointer-events: none;
   transition: opacity var(--transition-fast);
+
+  // The foot flares out on both sides (1px over the tab and under the menu: no seam). Out of the
+  // menu on its ends: cut off by it
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    width: calc(var(--radius-200) + 1px);
+    height: calc(var(--radius-200) + 1px);
+  }
+
+  &::before {
+    right: calc(100% - 1px);
+    background: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--radius-200) - 0.5px),
+      var(--color-surface) var(--radius-200)
+    );
+  }
+
+  &::after {
+    left: calc(100% - 1px);
+    background: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--radius-200) - 0.5px),
+      var(--color-surface) var(--radius-200)
+    );
+  }
 
   &--first {
     border-top-left-radius: 0;
@@ -96,12 +128,17 @@
   }
 }
 
-// The names of the pages, in dark, each one over its link (the white pill shows the ones it is on)
+// The names of the pages, in dark, each one over its link (the white tab shows the ones it is on:
+// cut to its shape)
 .pills__names {
   position: absolute;
   top: 0;
   left: calc(-1 * var(--current-left));
   display: flex;
+  clip-path: inset(
+    0 calc(100% - var(--current-right)) 0 var(--current-left) round var(--radius-200)
+      var(--radius-200) 0 0
+  );
 
   .pill {
     background: transparent;
