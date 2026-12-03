@@ -158,11 +158,12 @@
 }
 
 // Above the damage diagram (projected into WorksheetDetails): secondary button (delete / reopen),
-// then the primary one (create / open the invoice), on the right, a cell apart
+// then the primary one (create / open the invoice), on the right: a cell apart side by side,
+// touching one under the other
 .worksheet-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--cell-size);
+  gap: 0 var(--cell-size);
 }
