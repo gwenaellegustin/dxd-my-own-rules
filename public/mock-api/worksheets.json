@@ -172,7 +172,7 @@
     "vehicle": "Peugeot 308 SW",
     "date": "2026-11-05",
     "kilometers": "120 450",
-    "hours": "",
+    "hours": "• 14h → 15h freins AV\n• 16h15 → 16h45 purge",
     "comments": "",
     "damages": [],
     "lines": {
@@ -204,7 +204,7 @@
     "vehicle": "VW Golf 8 Variant",
     "date": "2026-11-05",
     "kilometers": "54'900",
-    "hours": "",
+    "hours": "• 8h → 8h30 roues hiver\n• 9h → 10h géométrie + essai",
     "comments": "",
     "damages": [],
     "lines": {}
@@ -217,7 +217,7 @@
     "vehicle": "Honda CB 500 X",
     "date": "2026-11-01",
     "kilometers": "12'030",
-    "hours": "",
+    "hours": "• 10h → 10h30\n• 11h15 → 11h45 pneus",
     "comments": "• Kit chaîne usé : à changer à la prochaine intervention",
     "damages": [],
     "lines": {

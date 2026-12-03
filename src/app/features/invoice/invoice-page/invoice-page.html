@@ -16,18 +16,31 @@
     @if (store.company(); as company) {
       <div class="content">
         @let ws = worksheets.getById(inv.worksheetId);
-        <app-invoice-document
-          [invoice]="inv"
-          [worksheet]="ws"
-          [plate]="ws ? clients.plateOf(ws.client, ws.vehicle) : ''"
-          [address]="ws ? clients.byName(ws.client)?.address : undefined"
-          [company]="company"
-          [sections]="settings.allSections()"
-          (itemChange)="changeItem(inv.id, $event)"
-          (rateChange)="store.setRate(inv.id, $event)"
-          (observationChange)="worksheets.updateComments(inv.worksheetId, $event)"
-          (observationHiddenChange)="store.setObservationHidden(inv.id, $event)"
-        />
+        <div class="sheet">
+          <!-- While billing: the hours noted on the worksheet, kept in view on the left -->
+          @if (inv.status === 'open') {
+            <aside class="hours no-print" [attr.aria-label]="'worksheet.hours' | translate">
+              <span class="field__label">{{ 'worksheet.hours' | translate }}</span>
+              @if (ws?.hours?.trim()) {
+                <p class="hours__text">{{ ws!.hours }}</p>
+              } @else {
+                <p class="hours__text text-secondary">{{ 'invoice.noHours' | translate }}</p>
+              }
+            </aside>
+          }
+          <app-invoice-document
+            [invoice]="inv"
+            [worksheet]="ws"
+            [plate]="ws ? clients.plateOf(ws.client, ws.vehicle) : ''"
+            [address]="ws ? clients.byName(ws.client)?.address : undefined"
+            [company]="company"
+            [sections]="settings.allSections()"
+            (itemChange)="changeItem(inv.id, $event)"
+            (rateChange)="store.setRate(inv.id, $event)"
+            (observationChange)="worksheets.updateComments(inv.worksheetId, $event)"
+            (observationHiddenChange)="store.setObservationHidden(inv.id, $event)"
+          />
+        </div>
         <div class="actions no-print">
           <button type="button" class="button" (click)="saveAsPdf(inv, ws?.client)">
             <app-icon name="pdf" size="small" />

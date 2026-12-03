@@ -224,6 +224,7 @@
   },
   "invoice": {
     "number": "Facture N° {{number}}",
+    "noHours": "Aucune heure notée",
     "status": {
       "open": "À facturer",
       "sent": "En attente de paiement",

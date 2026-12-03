@@ -232,6 +232,7 @@
   },
   "invoice": {
     "number": "Invoice No {{number}}",
+    "noHours": "No hours noted",
     "status": {
       "open": "To bill",
       "sent": "Awaiting payment",
