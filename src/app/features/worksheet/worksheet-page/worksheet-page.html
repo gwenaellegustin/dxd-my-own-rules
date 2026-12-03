@@ -9,6 +9,7 @@
     [selectedId]="worksheet()?.id ?? null"
     [open]="layout.sidebarOpen()"
     (openChange)="layout.sidebarOpen.set($event)"
+    (closeStart)="letCardGo()"
     (selectCard)="select($event)"
     (create)="create()"
   />

@@ -120,7 +120,7 @@ export class WorksheetPage {
       void [cardId(), this.layout().sidebarOpen(), this.content()];
       untracked(() => this.joinCard());
     });
-    inject(DestroyRef).onDestroy(() => this.links.disconnect('card'));
+    inject(DestroyRef).onDestroy(() => this.links.disconnect('card', { now: true }));
 
     // Without a valid id, show the first open worksheet
     effect(() => {
@@ -137,17 +137,27 @@ export class WorksheetPage {
     this.joinCard();
   }
 
+  /** The side panel slides out: the link goes with it, into the card, to the left */
+  protected letCardGo(): void {
+    this.links.disconnect('card', { toward: 'left' });
+  }
+
   /**
    * The card shown in the side panel joined to the band of the worksheet by a fluid link
    * (FluidLinkService), which follows them when the panel or the worksheet scrolls. Desktop only:
    * below, the open panel covers the work area
    */
   private joinCard(): void {
+    // Panel closed: the link goes with it at once, in the same update (nothing left in the middle)
+    if (!this.layout().sidebarOpen() || !isDesktop()) {
+      this.links.disconnect('card', { now: true });
+      return;
+    }
     // Once rendered (the card shown, the band)
     requestAnimationFrame(() => {
       const card = this.host.querySelector<HTMLElement>('.side-card--selected');
       const content = this.content()?.nativeElement;
-      if (!card || !content || !this.layout().sidebarOpen() || !isDesktop()) {
+      if (!card || !content || !this.layout().sidebarOpen()) {
         this.links.disconnect('card');
         return;
       }

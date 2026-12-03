@@ -4,11 +4,13 @@ import {
   ElementRef,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -22,6 +24,7 @@ import { HighlightService } from '../../core/services/highlight.service';
 import { TranscriptService } from '../../core/services/transcript.service';
 import { PanelWidthService } from '../../core/services/panel-width.service';
 import { PanelResize } from '../../shared/panel-resize/panel-resize';
+import { panelLeave } from '../../shared/panel-leave';
 
 interface TranscriptDay {
   date: string;
@@ -41,7 +44,7 @@ interface TranscriptDay {
   styleUrl: './transcript-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // is-opening: read here, the binding runs also while the panel is closed (see opening)
-  host: { '[class.is-open]': 'open()', '[class.is-opening]': 'opening()' },
+  host: { '[class.is-open]': 'open()', '[class.is-opening]': 'opening()', '[class.is-closing]': 'leave.leaving()' },
 })
 export class TranscriptPanel {
   readonly messages = input.required<TranscriptMessage[]>();
@@ -52,10 +55,19 @@ export class TranscriptPanel {
     computation: (open, previous) => open && !!previous && !previous.source,
   });
   readonly openChange = output<boolean>();
+
+  /** Closing: the rail takes its place at once, the panel slides out to the right over it */
+  protected readonly leave = panelLeave(() => this.openChange.emit(false));
   /** Answers the assistant could not apply (red badge, shown even when the panel is closed) */
   readonly problemCount = input(0);
 
   private readonly highlight = inject(HighlightService);
+
+  /** The link to the element shown goes with the panel, to the right */
+  protected close(): void {
+    this.highlight.letGo(true);
+    this.leave.start();
+  }
   protected readonly transcript = inject(TranscriptService);
   protected readonly widths = inject(PanelWidthService);
 
@@ -93,6 +105,13 @@ export class TranscriptPanel {
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   constructor() {
+    // Closed (also without sliding out: tablet backdrop…): the link to the element shown goes with
+    // it. Opened again while sliding out: shown at once
+    effect(() => {
+      if (!this.open()) untracked(() => this.highlight.letGo());
+      else untracked(() => this.leave.end());
+    });
+
     // When the panel opens: where it was left (also on another page), else on today (bottom)
     afterRenderEffect(() => {
       const scroller = this.scroller()?.nativeElement;

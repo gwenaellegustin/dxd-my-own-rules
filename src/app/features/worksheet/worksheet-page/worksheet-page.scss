@@ -20,8 +20,9 @@
     var(--band-width);
 
   // The last cell on the left of the column. 1px under the grey grounds on both sides (the fields,
-  // the card shown): no light seam between them at fractional sizes
-  &--band::before {
+  // the card shown): no light seam between them at fractional sizes. It fades in / out as the side
+  // panel opens / closes
+  &::before {
     content: '';
     position: absolute;
     top: var(--space-800);
@@ -30,6 +31,13 @@
     width: calc(var(--cell-size) + 2px);
     background: var(--color-neutral);
     border-radius: var(--radius-200) 0 0 var(--radius-200);
+    opacity: 0;
+    transition: opacity var(--transition-panel-out);
+    pointer-events: none;
+  }
+
+  &--band::before {
+    opacity: 1;
   }
 }
 

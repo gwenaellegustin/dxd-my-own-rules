@@ -44,6 +44,32 @@
     }
   }
 
+  // Closed by the user (class .is-closing on the host, see PanelLeave): the rail takes its place at
+  // once, the page follows (PanelsLayout); the panel slides out to its side over them, what is
+  // joined to it going with it
+  @media (prefers-reduced-motion: no-preference) {
+    :host(.is-closing) .panel {
+      animation: panel-out-#{$side} var(--transition-panel-out) forwards;
+      pointer-events: none;
+
+      // Over the work area, under the fluid links (they go with it: the card and its link stay
+      // one grey shape)
+      @media (min-width: bp.$width-lg) {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        #{$side}: 0;
+        z-index: var(--z-raised);
+      }
+    }
+  }
+
+  @keyframes panel-out-#{$side} {
+    to {
+      transform: translateX(#{$from * 100%});
+    }
+  }
+
   // White like the page: the pills inside it make its shape, no border
   :host {
     position: relative;

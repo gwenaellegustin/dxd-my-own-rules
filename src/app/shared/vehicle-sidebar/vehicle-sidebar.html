@@ -1,8 +1,10 @@
-@if (open()) {
+<!-- Closing: still shown, sliding out over the rail (PanelLeave) -->
+@if (open() || leave.leaving()) {
   <aside
     class="panel"
     [attr.aria-label]="titleKey() | translate"
     [style.--panel-chosen-width.px]="widths.width('sidebar')"
+    (animationend)="leave.animationEnd($event)"
   >
     <!-- Drag (or arrow keys) to change the width of the panel; double click: default width -->
     <div
@@ -12,7 +14,7 @@
       [attr.title]="'common.resizePanel' | translate"
     ></div>
     <div class="panel__head">
-      <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="openChange.emit(false)">
+      <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
         <h2 class="text-heading">{{ titleKey() | translate }}</h2>
         <span class="icon-button icon-button--primary"><app-icon name="left-panel-close" size="large" /></span>
         <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
@@ -168,7 +170,8 @@
       }
     </div>
   </aside>
-} @else {
+}
+@if (!open()) {
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
     <span class="icon-button icon-button--primary"><app-icon [name]="icon()" size="large" /></span>
     <span class="rail__label text-heading">{{ titleKey() | translate }}</span>

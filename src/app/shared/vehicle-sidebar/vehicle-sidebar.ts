@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon, IconName } from '../icon/icon';
@@ -8,6 +20,7 @@ import { Dropdown } from '../dropdown/dropdown';
 import { PanelResize } from '../panel-resize/panel-resize';
 import { SnapToGrid } from '../snap-to-grid/snap-to-grid';
 import { PanelWidthService } from '../../core/services/panel-width.service';
+import { panelLeave } from '../panel-leave';
 
 /** One card of the list: a vehicle and its client (a worksheet, an invoice…) */
 export interface VehicleCard {
@@ -64,7 +77,7 @@ export interface VehicleCardGroup {
   styleUrl: './vehicle-sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // is-opening: read here, the binding runs also while the panel is closed (see opening)
-  host: { '[class.is-open]': 'open()', '[class.is-opening]': 'opening()' },
+  host: { '[class.is-open]': 'open()', '[class.is-opening]': 'opening()', '[class.is-closing]': 'leave.leaving()' },
 })
 export class VehicleSidebar {
   readonly titleKey = input.required<string>();
@@ -91,6 +104,23 @@ export class VehicleSidebar {
   readonly selectCard = output<string>();
   readonly create = output<void>();
   readonly openChange = output<boolean>();
+  /** The panel starts to slide out (closing): what is joined to it lets go and goes with it */
+  readonly closeStart = output<void>();
+
+  /** Closing: the rail takes its place at once, the panel slides out to the left over it */
+  protected readonly leave = panelLeave(() => this.openChange.emit(false));
+
+  protected close(): void {
+    this.closeStart.emit();
+    this.leave.start();
+  }
+
+  constructor() {
+    // Opened again while sliding out: shown at once
+    effect(() => {
+      if (this.open()) untracked(() => this.leave.end());
+    });
+  }
 
   protected readonly query = signal('');
   /** Width chosen by dragging the right edge, kept from one page to the other */

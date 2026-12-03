@@ -48,8 +48,8 @@ interface Link {
   last: number[] | null;
   /** Areas that cut each end (scrolling ancestors) */
   clips: [HTMLElement[], HTMLElement[]];
-  /** Last shape drawn: kept while it breaks if an end is removed from the page */
-  shape?: Shape | null;
+  /** Breaking, it goes into that end (its panel closing) */
+  toward?: Side;
   path?: SVGPathElement;
   cut?: SVGPathElement;
   mask?: SVGMaskElement;
@@ -67,10 +67,13 @@ interface Shape {
 }
 
 type Point = [number, number];
+type Side = 'left' | 'right';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const DURATION_IN = 520;
 const DURATION_OUT = 380;
+/** Going into one end, as fast as its panel slides out (--transition-panel-out) */
+const DURATION_AWAY = 200;
 /** Frames the ends must stay in place before they are joined (page still loading, scrolling…) */
 const STABLE_FRAMES = 5;
 /** Ends that never settle are not joined */
@@ -84,7 +87,8 @@ const SAMPLES = 48;
  * the other, the two meet and merge into a neck as high as where both are, which rounds into
  * their edges where they go on above or under it (hollow quarter circle of one cell at most,
  * along their round corners too). Breaking, the neck pinches in the middle and each part goes
- * back into its end.
+ * back into its end. Its panel closing, an end takes the link with it: the link lets go of the
+ * other end and goes into it as the panel slides out.
  *
  * The links are drawn by FluidLinks, over the page (they never cover the elements they join).
  */
@@ -125,12 +129,16 @@ export class FluidLinkService {
     this.run();
   }
 
-  /** The link breaks (pinches, then goes back into its ends) */
-  disconnect(key: string): void {
-    const now = performance.now();
-    for (const link of this.links.filter((l) => l.key === key && l.phase !== 'out')) {
-      if (link.phase === 'pending') this.remove(link);
-      else this.break(link, now);
+  /**
+   * The link breaks: it pinches, then goes back into its ends; or, `toward` one end (its panel
+   * sliding out), it lets go of the other one and goes into that end; or it disappears at once
+   * (`now`: its panel closed without sliding out), unless it is already going into its end
+   */
+  disconnect(key: string, { now = false, toward }: { now?: boolean; toward?: Side } = {}): void {
+    const time = performance.now();
+    for (const link of this.links.filter((l) => l.key === key && !l.toward && (now || l.phase !== 'out'))) {
+      if (now || link.phase === 'pending') this.remove(link);
+      else this.break(link, time, toward);
     }
   }
 
@@ -145,19 +153,20 @@ export class FluidLinkService {
   }
 
   private step(link: Link, now: number): void {
-    const connected = link.ends.every((end) => end.element.isConnected);
-    const position = connected ? link.ends.flatMap(positionOf) : link.last;
-    const moved = !connected || !link.last || position!.some((value, i) => Math.abs(value - link.last![i]) > 0.5);
+    // An end gone from the page (its panel closed): the link goes with it, nothing is left behind
+    if (!link.ends.every((end) => end.element.isConnected)) return this.remove(link);
+    const position = link.ends.flatMap(positionOf);
+    const moved = !link.last || position.some((value, i) => Math.abs(value - link.last![i]) > 0.5);
     link.last = position;
 
     if (link.phase === 'pending') {
       link.stableFrames = moved ? 0 : link.stableFrames + 1;
-      if (!connected || now - link.start > PENDING_TIMEOUT) return this.remove(link);
+      if (now - link.start > PENDING_TIMEOUT) return this.remove(link);
       if (link.stableFrames < STABLE_FRAMES) return;
       if (!this.canJoin(link)) return this.remove(link);
       link.phase = 'in';
       link.start = now;
-    } else if (link.phase !== 'out' && (!connected || (moved && !link.follow))) {
+    } else if (link.phase !== 'out' && moved && !link.follow) {
       this.break(link, now);
     }
 
@@ -167,11 +176,12 @@ export class FluidLinkService {
       link.progress = easeInOut(t);
       if (t >= 1) link.phase = 'shown';
     } else if (link.phase === 'out') {
-      const t = fast ? 1 : Math.min(1, (now - link.start) / DURATION_OUT);
-      link.progress = link.from * (1 - easeInOut(t));
+      const t = fast ? 1 : Math.min(1, (now - link.start) / (link.toward ? DURATION_AWAY : DURATION_OUT));
+      // Going into an end: faster and faster, pulled by its panel
+      link.progress = link.from * (1 - (link.toward ? t * t : easeInOut(t)));
       if (t >= 1) return this.remove(link);
     }
-    this.render(link, connected);
+    this.render(link);
   }
 
   /** Both ends visible, facing each other at the same height (one cell at least), nothing between */
@@ -207,10 +217,11 @@ export class FluidLinkService {
     return false;
   }
 
-  private break(link: Link, now: number): void {
+  private break(link: Link, now: number, toward?: Side): void {
     link.phase = 'out';
     link.start = now;
     link.from = link.progress;
+    link.toward = toward;
   }
 
   private remove(link: Link): void {
@@ -228,14 +239,16 @@ export class FluidLinkService {
     return { l, r, leftRange, rightRange, top, bottom };
   }
 
-  private render(link: Link, connected: boolean): void {
+  private render(link: Link): void {
     if (!this.svg) return;
     if (!link.path) this.create(link);
-    const shape = connected ? this.shape(link) : link.shape;
-    link.shape = shape;
-    link.path!.setAttribute('d', shape ? drop(shape, link.progress, cellSize()) : '');
+    const shape = this.shape(link);
+    // Going into one end: the other one lets go first
+    const p = link.progress;
+    const [left, right] = link.toward === 'left' ? [p, p ** 3] : link.toward === 'right' ? [p ** 3, p] : [p, p];
+    link.path!.setAttribute('d', drop(shape, left, right, cellSize()));
     const cut = link.ends
-      .map((end, i) => (end.box || !shape ? '' : roundedRect(i === 0 ? shape.l : shape.r, 0.5)))
+      .map((end, i) => (end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, 0.5)))
       .join(' ');
     link.cut!.setAttribute('d', cut);
   }
@@ -264,16 +277,16 @@ export class FluidLinkService {
 }
 
 /**
- * The link at `p` of its growth (0: none, 1: joined). Each end grows a lobe (half an ellipse as
- * high as the link) from inside its round end, or from its edge: at first hidden in the end, it
- * stretches towards the other one; where both lobes are, they merge smoothly (metaballs). At 1
- * the lobes reach so far that the neck is straight. Hollow corners round the neck into the edges
- * of the ends that go on above or under it.
+ * The link with the lobe of each end at `pL` / `pR` of its growth (0: none, 1: joined). Each end
+ * grows a lobe (half an ellipse as high as the link) from inside its round end, or from its edge:
+ * at first hidden in the end, it stretches towards the other one; where both lobes are, they merge
+ * smoothly (metaballs). At 1 the lobes reach so far that the neck is straight. Hollow corners
+ * round the neck into the edges of the ends that go on above or under it.
  */
-function drop(shape: Shape, p: number, cell: number): string {
+function drop(shape: Shape, pL: number, pR: number, cell: number): string {
   const { l, r } = shape;
   const half = (shape.bottom - shape.top) / 2;
-  if (half <= 0.5 || p <= 0.001) return '';
+  if (half <= 0.5 || Math.max(pL, pR) <= 0.001) return '';
   const middle = (shape.top + shape.bottom) / 2;
   // Each lobe starts inside its end, where its edge is over the whole height of the link (the
   // centre of a round end; the edge itself if it is straight there)
@@ -284,11 +297,13 @@ function drop(shape: Shape, p: number, cell: number): string {
   if (startR <= startL) return '';
   // How far each lobe goes out of its end: the two meet at about 40% of the growth
   const gap = Math.max(r.left - l.right, cell);
-  const out = p >= 1 ? Infinity : (0.75 * gap * p) / (1 - p);
+  const reach = (p: number) => (p >= 1 ? Infinity : (0.75 * gap * p) / (1 - p));
+  const outL = reach(pL);
+  const outR = reach(pR);
   const lobe = (distance: number, reach: number) =>
     distance <= 0 ? 1 : distance >= reach ? 0 : Math.sqrt(1 - (distance / reach) ** 2);
   const height = (x: number) =>
-    half * Math.min(1, Math.hypot(lobe(x - startL, insetL + out), lobe(startR - x, insetR + out)));
+    half * Math.min(1, Math.hypot(lobe(x - startL, insetL + outL), lobe(startR - x, insetR + outR)));
 
   const top: Point[] = [];
   const bottom: Point[] = [];
@@ -310,7 +325,7 @@ function drop(shape: Shape, p: number, cell: number): string {
       const line = middle + side * height(Math.min(startR, Math.max(startL, edge)));
       const range = end === 'left' ? shape.leftRange : shape.rightRange;
       const room = side < 0 ? line - range[0] : range[1] - line;
-      const radius = Math.min(cell, 0.35 * out, room);
+      const radius = Math.min(cell, 0.35 * (end === 'left' ? outL : outR), room);
       if (radius < 0.5) continue;
       const corner = cornerOf(box, end, side);
       const points = hollowCorner(edge, line, radius, corner, end === 'left' ? 1 : -1, side, half);

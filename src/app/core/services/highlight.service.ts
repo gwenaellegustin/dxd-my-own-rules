@@ -66,6 +66,14 @@ export class HighlightService {
     if (panel) await scrollAreaBy(panel, middle(card) - middle(element));
   }
 
+  /**
+   * The transcript closing: the link goes with it, into the card, to the right as it slides out
+   * (`away`), or at once (already closed). The element stays shown
+   */
+  letGo(away = false): void {
+    this.links.disconnect('highlight', away ? { toward: 'right' } : { now: true });
+  }
+
   private clear(): void {
     this.document.querySelectorAll(`.${HIGHLIGHT_CLASS}`).forEach((el) => el.classList.remove(HIGHLIGHT_CLASS));
     this.links.disconnect('highlight');

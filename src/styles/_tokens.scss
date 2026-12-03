@@ -143,6 +143,7 @@
   --overlay-backdrop: rgb(0 0 0 / 0.32);
   --transition-fast: 120ms ease; // hover, open / close
   --transition-panel: 200ms ease-out; // a side panel or a dialog opened (and the backdrop behind it)
+  --transition-panel-out: 220ms ease-in; // a side panel closed: it slides out to its side
   --transition-reveal: 400ms ease-out; // new colour of a line, spreading from where it was pressed
 
   // ---- Stacking -----------------------------------------------------------
