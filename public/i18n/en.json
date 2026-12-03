@@ -449,9 +449,11 @@
       "hideableFieldUsage": "Invoice: a note or the observations can be hidden (kept, not printed) or deleted.",
       "transcriptUsage": "What was said (bubble), the answer with what it changed (click: shows the element), an answer that could not be applied (light red, to validate).",
       "userMessage": "Service done on the Kia, 61 240 km.",
-      "assistantMessage": "I updated the worksheet:",
+      "assistantMessage": "Worksheet updated:",
       "userMessage2": "Add a parking brake check on the Fiat.",
-      "problemMessage": "No worksheet is open for a Fiat: nothing was changed.",
+      "problemMessage": "Parking brake check added to which vehicle? No worksheet is open for a Fiat.",
+      "problemAnswer1": "Fabrice's Kia",
+      "problemAnswer2": "Matthieu's Bus",
       "iconSource": "All the icons come from Google Material Symbols (Outlined style), loaded from Google Fonts.",
       "iconRule": "One size per use. Small: next to a text. Medium: alone in an icon button. Large: alone in a main (black) icon button. Extra large: the picture of the item."
     },

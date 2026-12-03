@@ -22,7 +22,7 @@
       },
       "wheelChange": {
         "planned": true,
-        "done": false,
+        "done": true,
         "note": "",
         "values": {
           "season": "winter"

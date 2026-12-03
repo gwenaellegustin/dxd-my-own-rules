@@ -639,10 +639,14 @@
                 {{ 'transcript.noAction' | translate }}
               </p>
               <p>{{ 'designSystem.samples.problemMessage' | translate }}</p>
-              <button type="button" class="button message__validate">
-                <app-icon name="mark-read" size="small" />
-                {{ 'transcript.validate' | translate }}
-              </button>
+              <div class="message__answers">
+                <button type="button" class="button">{{ 'designSystem.samples.problemAnswer1' | translate }}</button>
+                <button type="button" class="button">{{ 'designSystem.samples.problemAnswer2' | translate }}</button>
+                <button type="button" class="button-subtle">
+                  <app-icon name="mark-read" size="small" />
+                  {{ 'transcript.validate' | translate }}
+                </button>
+              </div>
             </div>
           </div>
         </div>

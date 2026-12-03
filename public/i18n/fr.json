@@ -449,9 +449,11 @@
       "hideableFieldUsage": "Facture : une note ou les observations peuvent être masquées (gardées, non imprimées) ou supprimées.",
       "transcriptUsage": "Ce qui a été dit (bulle), la réponse avec ce qu’elle a changé (clic : montre l’élément), une réponse qui n’a pas pu être appliquée (rouge clair, à valider).",
       "userMessage": "Service fait sur la Kia, 61 240 km.",
-      "assistantMessage": "J’ai mis à jour la fiche :",
+      "assistantMessage": "Fiche mise à jour :",
       "userMessage2": "Ajoute un contrôle du frein à main sur la Fiat.",
-      "problemMessage": "Aucune fiche n’est ouverte pour une Fiat : rien n’a été changé.",
+      "problemMessage": "Contrôle du frein à main ajouté sur quel véhicule ? Aucune fiche n’est ouverte pour une Fiat.",
+      "problemAnswer1": "La Kia de Fabrice",
+      "problemAnswer2": "Le Bus de Matthieu",
       "iconSource": "Toutes les icônes viennent de Google Material Symbols (style Outlined), chargées depuis Google Fonts.",
       "iconRule": "Une taille par usage. Petite : à côté d’un texte. Moyenne : seule dans un bouton icône. Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
     },

@@ -1496,12 +1496,12 @@ select.input {
   border-radius: var(--radius-200);
 }
 
-// "AI Chat -> User message": what was said, a chat bubble on the right with its time above.
-// Each exchange (what was said + the answer) is separated from the next one by a larger space.
+// What was said: a bubble (with its tail) centred, its time above. Each exchange (what was said +
+// the answer) is separated from the next one by a larger space.
 .message--user {
   flex-direction: column;
-  align-items: flex-end;
-  padding-left: var(--space-800);
+  align-items: center;
+  padding-inline: var(--space-400);
 
   &:not(:first-of-type) {
     margin-top: var(--space-400);
@@ -1510,8 +1510,11 @@ select.input {
 
 .message__bubble {
   position: relative;
-  padding: var(--space-100) var(--space-200);
+  // As much room as in the cards of the changes; in bold
+  padding: var(--space-400);
   background: var(--color-surface);
+  font-weight: var(--font-weight-strong);
+  text-align: center;
   border: var(--stroke-strong) solid var(--color-on-background);
   border-radius: var(--radius-200) var(--radius-200) 0 var(--radius-200);
 
@@ -1533,12 +1536,14 @@ select.input {
   color: var(--color-on-background-soft);
 }
 
-// "AI Chat -> Chat Response": right under what was said (small space)
+// The answer: what was done, said plainly (not a chat bubble), centred right under what was said
+// (small space); its change cards are as wide as the panel
 .message--assistant {
   align-items: flex-start;
   gap: var(--space-200);
   margin-top: var(--space-100);
   color: var(--color-on-background);
+  text-align: center;
 
   p {
     color: var(--color-on-background);
@@ -1563,11 +1568,16 @@ select.input {
 .message__no-action {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-100);
 }
 
-.message__validate {
-  align-self: flex-end;
+// Not understood: the two most likely answers, then "Mark as read", centred
+.message__answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-200);
 }
 
 // ---------------------------------------------------------------------------
