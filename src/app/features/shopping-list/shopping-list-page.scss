@@ -77,3 +77,26 @@
     grid-column: 1 / -1;
   }
 }
+
+.item__edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-200);
+  min-width: 0;
+}
+
+.item__quantity-input {
+  width: calc(1.5 * var(--control-height));
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.item__multiply {
+  flex: none;
+  font-weight: var(--font-weight-strong);
+}
+
+.item__text-input {
+  flex: 1;
+  min-width: 8rem;
+}

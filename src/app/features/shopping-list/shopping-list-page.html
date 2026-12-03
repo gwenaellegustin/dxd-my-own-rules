@@ -11,60 +11,91 @@
           </h2>
         </div>
         <div class="row-group__rows">
-        @for (item of day.items; track item.id) {
-          <!-- Clicking anywhere on the item checks / unchecks it, except on its links and buttons -->
-          <div
-            class="list-row item"
-            appSnap
-            [class.item--ordered]="item.ordered"
-            [attr.data-area]="'item:' + item.id"
-            (click)="toggleFromRow($event, item)"
-          >
-            <label class="choice item__check">
-              <input type="checkbox" [checked]="item.ordered" (change)="list.setOrdered(item.id, $any($event.target).checked)" />
-              <span class="visually-hidden">{{ 'shoppingList.ordered' | translate }}</span>
-            </label>
-            <span class="item__main">
-              <span class="item__label">
-                <span class="item__quantity">{{ item.quantity }} ×</span>
-                {{ item.label }}
-              </span>
-              <!-- Optional links: the client and / or its vehicle -->
-              @if (clientOf(item); as client) {
-                <span class="item__links">
-                  <a class="link-chip" [routerLink]="['/clients', client.id]">
-                    <app-icon name="person" size="small" />
-                    {{ client.name }}
-                  </a>
-                  @if (vehicleOf(item); as vehicle) {
-                    <button
-                      type="button"
-                      class="link-chip"
-                      aria-haspopup="dialog"
-                      [attr.title]="'registration.open' | translate"
-                      (click)="openVehicle.set({ clientId: client.id, vehicleId: vehicle.id })"
-                    >
-                      <app-vehicle-logo class="link-chip__logo" [vehicle]="vehicle.name" [kind]="vehicle.kind" />
-                      {{ vehicle.name }}
-                    </button>
+          @for (item of day.items; track item.id) {
+            <!-- Clicking anywhere on the item checks / unchecks it, except on its links and buttons -->
+            <div
+              class="list-row item"
+              appSnap
+              [class.item--ordered]="item.ordered"
+              [attr.data-area]="'item:' + item.id"
+              (click)="toggleFromRow($event, item)"
+            >
+              <label class="choice item__check">
+                <input
+                  type="checkbox"
+                  [checked]="item.ordered"
+                  (change)="list.setOrdered(item.id, $any($event.target).checked)"
+                />
+                <span class="visually-hidden">{{ 'shoppingList.ordered' | translate }}</span>
+              </label>
+              <span class="item__main">
+                <span class="item__label">
+                  @if (item.ordered) {
+                    <span class="item__quantity">{{ item.quantity }} ×</span>
+                    {{ item.label }}
+                  } @else {
+                    <span class="item__edit">
+                      <input
+                        class="item__quantity-input input"
+                        type="number"
+                        min="1"
+                        [value]="item.quantity"
+                        [attr.aria-label]="'shoppingList.quantity' | translate"
+                        (change)="list.update(item.id, { quantity: +$any($event.target).value })"
+                      />
+                      <span class="item__multiply">×</span>
+                      <input
+                        class="item__text-input input"
+                        type="text"
+                        [value]="item.label"
+                        [attr.aria-label]="'shoppingList.item' | translate"
+                        (change)="list.update(item.id, { label: $any($event.target).value })"
+                      />
+                    </span>
                   }
                 </span>
+                <!-- Optional links: the client and / or its vehicle -->
+                @if (clientOf(item); as client) {
+                  <span class="item__links">
+                    <a class="link-chip" [routerLink]="['/clients', client.id]">
+                      <app-icon name="person" size="small" />
+                      {{ client.name }}
+                    </a>
+                    @if (vehicleOf(item); as vehicle) {
+                      <button
+                        type="button"
+                        class="link-chip"
+                        aria-haspopup="dialog"
+                        [attr.title]="'registration.open' | translate"
+                        (click)="openVehicle.set({ clientId: client.id, vehicleId: vehicle.id })"
+                      >
+                        <app-vehicle-logo
+                          class="link-chip__logo"
+                          [vehicle]="vehicle.name"
+                          [kind]="vehicle.kind"
+                        />
+                        {{ vehicle.name }}
+                      </button>
+                    }
+                  </span>
+                }
+              </span>
+              @if (item.ordered) {
+                <span class="status-chip status-chip--paid">{{
+                  'shoppingList.ordered' | translate
+                }}</span>
               }
-            </span>
-            @if (item.ordered) {
-              <span class="status-chip status-chip--paid">{{ 'shoppingList.ordered' | translate }}</span>
-            }
-            <button
-              type="button"
-              class="icon-button item__remove"
-              [attr.aria-label]="'shoppingList.remove' | translate"
-              [attr.title]="'shoppingList.remove' | translate"
-              (click)="list.remove(item.id)"
-            >
-              <app-icon name="delete" />
-            </button>
-          </div>
-        }
+              <button
+                type="button"
+                class="icon-button item__remove"
+                [attr.aria-label]="'shoppingList.remove' | translate"
+                [attr.title]="'shoppingList.remove' | translate"
+                (click)="list.remove(item.id)"
+              >
+                <app-icon name="delete" />
+              </button>
+            </div>
+          }
         </div>
       </section>
     } @empty {
@@ -76,31 +107,58 @@
     <form class="add" data-native-undo (submit)="add($event)">
       <label class="field add__label">
         <span class="field__label">{{ 'shoppingList.item' | translate }}</span>
-        <input class="input" type="text" [value]="newLabel()" (input)="newLabel.set($any($event.target).value)" />
+        <input
+          class="input"
+          type="text"
+          [value]="newLabel()"
+          (input)="newLabel.set($any($event.target).value)"
+        />
       </label>
       <label class="field add__quantity">
         <span class="field__label">{{ 'shoppingList.quantity' | translate }}</span>
-        <input class="input" type="number" min="1" [value]="newQuantity()" (input)="newQuantity.set(+$any($event.target).value)" />
+        <input
+          class="input"
+          type="number"
+          min="1"
+          [value]="newQuantity()"
+          (input)="newQuantity.set(+$any($event.target).value)"
+        />
       </label>
       <label class="field">
         <span class="field__label">{{ 'shoppingList.client' | translate }}</span>
         <select class="input" (change)="chooseClient($any($event.target).value)">
-          <option value="" [selected]="!newClientId()">{{ 'shoppingList.none' | translate }}</option>
+          <option value="" [selected]="!newClientId()">
+            {{ 'shoppingList.none' | translate }}
+          </option>
           @for (client of sortedClients(); track client.id) {
-            <option [value]="client.id" [selected]="client.id === newClientId()">{{ client.name }}</option>
+            <option [value]="client.id" [selected]="client.id === newClientId()">
+              {{ client.name }}
+            </option>
           }
         </select>
       </label>
       <label class="field">
         <span class="field__label">{{ 'shoppingList.vehicle' | translate }}</span>
-        <select class="input" [disabled]="!newClientId()" (change)="newVehicleId.set($any($event.target).value)">
-          <option value="" [selected]="!newVehicleId()">{{ 'shoppingList.none' | translate }}</option>
+        <select
+          class="input"
+          [disabled]="!newClientId()"
+          (change)="newVehicleId.set($any($event.target).value)"
+        >
+          <option value="" [selected]="!newVehicleId()">
+            {{ 'shoppingList.none' | translate }}
+          </option>
           @for (vehicle of newClientVehicles(); track vehicle.id) {
-            <option [value]="vehicle.id" [selected]="vehicle.id === newVehicleId()">{{ vehicle.name }}</option>
+            <option [value]="vehicle.id" [selected]="vehicle.id === newVehicleId()">
+              {{ vehicle.name }}
+            </option>
           }
         </select>
       </label>
-      <button type="submit" class="button button--primary add__submit" [disabled]="!newLabel().trim()">
+      <button
+        type="submit"
+        class="button button--primary add__submit"
+        [disabled]="!newLabel().trim()"
+      >
         <app-icon name="plus-circle" size="small" />
         {{ 'shoppingList.add' | translate }}
       </button>
