@@ -1631,11 +1631,10 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   color: var(--color-on-background-soft);
 }
 
-// The answer, right under what was said (small space): room on the left for the tail
+// The answer: room on the left for the tail
 .message--assistant {
   --bubble-fill: var(--color-surface);
   --bubble-line: var(--color-on-background-faint);
-  margin-top: var(--space-200);
   padding-left: var(--cell-size);
   padding-right: var(--space-800);
   color: var(--color-on-background);
@@ -1643,6 +1642,12 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   p {
     color: var(--color-on-background);
   }
+}
+
+// Right under what was said, no space between them: cancels the gap of the list of messages
+// (.day of the transcript panel, sample of the design system: --space-200)
+.message--user + .message--assistant {
+  margin-top: calc(-1 * var(--space-200));
 }
 
 // Its bubble: white with the border of the cards, its change cards inside (as wide as it)
