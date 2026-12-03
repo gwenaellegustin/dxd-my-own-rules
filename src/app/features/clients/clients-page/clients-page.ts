@@ -180,13 +180,14 @@ export class ClientsPage {
     });
   }
 
-  /** Open worksheets (grey), open invoices (blue), sent invoices not paid (red); none when 0 */
+  /** Open worksheets (neutral), invoices to bill, awaiting payment, overdue; none when 0 */
   private badgesOf(client: Client): CardBadge[] {
     const activity = this.activity.of(client.name);
     const badges: CardBadge[] = [
       { count: activity.openWorksheets, icon: 'tool', tone: 'neutral', labelKey: 'clients.badges.openWorksheets' },
       { count: activity.openInvoices, icon: 'invoice', tone: 'open', labelKey: 'clients.badges.openInvoices' },
-      { count: activity.sentInvoices, icon: 'send', tone: 'alert', labelKey: 'clients.badges.sentInvoices' },
+      { count: activity.sentInvoices, icon: 'send', tone: 'sent', labelKey: 'clients.badges.sentInvoices' },
+      { count: activity.overdueInvoices, icon: 'send', tone: 'overdue', labelKey: 'clients.badges.overdueInvoices' },
     ];
     return badges.filter((badge) => badge.count > 0);
   }

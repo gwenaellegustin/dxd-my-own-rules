@@ -9,11 +9,19 @@ export interface ClientActivity {
   lastDate: string;
   openWorksheets: number;
   openInvoices: number;
-  /** Sent, not paid yet */
+  /** Sent, not paid yet, still within the payment term */
   sentInvoices: number;
+  /** Sent, not paid after the payment term */
+  overdueInvoices: number;
 }
 
-const NO_ACTIVITY: ClientActivity = { lastDate: '', openWorksheets: 0, openInvoices: 0, sentInvoices: 0 };
+const NO_ACTIVITY: ClientActivity = {
+  lastDate: '',
+  openWorksheets: 0,
+  openInvoices: 0,
+  sentInvoices: 0,
+  overdueInvoices: 0,
+};
 
 /**
  * Activity of each client, computed from the worksheets (which refer to clients by name) and the
@@ -41,8 +49,10 @@ export class ClientActivityService {
       const worksheet = worksheets.get(invoice.worksheetId);
       if (!worksheet) continue;
       const activity = entry(worksheet.client);
-      if (invoice.status === 'open') activity.openInvoices++;
-      if (invoice.status === 'sent') activity.sentInvoices++;
+      const status = this.invoices.shownStatus(invoice);
+      if (status === 'open') activity.openInvoices++;
+      if (status === 'sent') activity.sentInvoices++;
+      if (status === 'overdue') activity.overdueInvoices++;
       if (invoice.date > activity.lastDate) activity.lastDate = invoice.date;
     }
     return result;

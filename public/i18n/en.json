@@ -226,15 +226,15 @@
     "title": "Invoices",
     "empty": "No invoice yet.",
     "groups": {
-      "sent": "Sent",
+      "sent": "Awaiting payment",
       "paid": "Paid"
     }
   },
   "invoice": {
     "number": "Invoice No {{number}}",
     "status": {
-      "open": "Open",
-      "sent": "Sent",
+      "open": "To bill",
+      "sent": "Awaiting payment",
       "paid": "Paid",
       "overdue": "Overdue"
     },
@@ -302,8 +302,9 @@
     },
     "badges": {
       "openWorksheets": "{{count}} open worksheet(s)",
-      "openInvoices": "{{count}} open invoice(s)",
-      "sentInvoices": "{{count}} sent invoice(s), not paid"
+      "openInvoices": "{{count}} invoice(s) to bill",
+      "sentInvoices": "{{count}} invoice(s) awaiting payment",
+      "overdueInvoices": "{{count}} overdue invoice(s)"
     },
     "delete": "Delete the client",
     "deleteTitle": "Delete the client?",
@@ -449,8 +450,8 @@
       "withIcon": "+ icon",
       "icon": "Icon",
       "iconPrimary": "Main icon",
-      "statusChipsUsage": "Info: open invoice. Success: paid invoice, ordered item. Error: sent invoice; “Overdue” once the payment term has passed.",
-      "countBadgesUsage": "Client cards of the side panel: worksheets, open invoices, sent invoices.",
+      "statusChipsUsage": "The colour says whose turn it is: warm, the garage acts (yellow: to bill; red: overdue, to remind); blue, waiting for the client; green, finished (paid invoice, ordered item). Solid when the garage has to act, light otherwise.",
+      "countBadgesUsage": "Client cards of the side panel: open worksheets (outlined), invoices to bill, awaiting payment, overdue (tones of the status).",
       "otherChipsUsage": "Number of problems or items (menu, transcript); active filter to remove.",
       "linesUsage": "Lines of a worksheet and items of the shopping list. Planned exists on worksheets only: a click on the line plans it, a double click marks it done.",
       "vehicleTilesUsage": "Client page: one row per vehicle. Checked: its worksheets and invoices are shown; the round button next to it opens its registration document.",
@@ -497,9 +498,9 @@
       "color-on-background-faint": "Placeholders, labels inside a field, border of the fields and lines, empty values.",
       "color-surface": "Elements: cards, lines, panels, header, fields, menus, dialogs. Text on dark and red buttons.",
       "color-neutral": "Grey ground under a group of pills (fields, lines, search), filling the gaps between their round ends; grey buttons, selected item, border of the cards.",
-      "color-info": "Planned lines, open invoices.",
+      "color-info": "Planned lines, invoices to bill.",
       "color-success": "Done lines, paid invoices, ordered items.",
-      "color-error": "Transcript problems and notification badges, sent and overdue invoices, damage marks, delete buttons.",
+      "color-error": "Transcript problems and notification badges, overdue invoices, damage marks, delete buttons.",
       "color-info-bg": "Background of planned lines and of the open status (12% of info).",
       "color-info-line": "Border of the open status and counts (32% of info).",
       "color-success-bg": "Background of done lines, ordered items and the paid status (12% of success).",

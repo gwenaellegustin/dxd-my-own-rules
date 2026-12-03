@@ -433,9 +433,10 @@
             <span class="usage">{{ 'designSystem.samples.statusChipsUsage' | translate }}</span>
           </span>
           <span class="row">
-            <span class="status-chip status-chip--open">info</span>
-            <span class="status-chip status-chip--paid">success</span>
-            <span class="status-chip status-chip--sent">error</span>
+            <span class="status-chip status-chip--overdue">{{ 'invoice.status.overdue' | translate }}</span>
+            <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
+            <span class="status-chip status-chip--sent">{{ 'invoice.status.sent' | translate }}</span>
+            <span class="status-chip status-chip--paid">{{ 'invoice.status.paid' | translate }}</span>
           </span>
         </div>
         <div class="spec">
@@ -448,7 +449,10 @@
             <span class="count-badge count-badge--open"
               ><app-icon name="invoice" size="small" /> 2</span
             >
-            <span class="count-badge count-badge--alert"
+            <span class="count-badge count-badge--sent"
+              ><app-icon name="send" size="small" /> 1</span
+            >
+            <span class="count-badge count-badge--overdue"
               ><app-icon name="send" size="small" /> 1</span
             >
           </span>
@@ -589,7 +593,7 @@
                 <span class="side-card__subtitle">1142 Pampigny</span>
                 <span class="side-card__badges">
                   <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
-                  <span class="count-badge count-badge--alert"><app-icon name="send" size="small" /> 1</span>
+                  <span class="count-badge count-badge--overdue"><app-icon name="send" size="small" /> 1</span>
                 </span>
               </span>
             </div>
@@ -742,7 +746,7 @@
               <span class="text-secondary">Bus · 24.11.2026</span>
             </span>
             <span class="list-row__amount">CHF 1'250.00</span>
-            <span class="status-chip status-chip--open">info</span>
+            <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
             <app-icon name="chevron-right" />
           </div>
         </div>

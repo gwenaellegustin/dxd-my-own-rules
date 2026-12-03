@@ -46,8 +46,8 @@ export interface VehicleCard {
 export interface CardBadge {
   count: number;
   icon: IconName;
-  /** Colours of the invoice status chips: open = blue, alert = red (sent, not paid yet) */
-  tone: 'neutral' | 'open' | 'alert';
+  /** Tones of the invoice status chips: open = to bill, sent = awaiting payment, overdue */
+  tone: 'neutral' | 'open' | 'sent' | 'overdue';
   /** Accessible text, with {{count}} */
   labelKey: string;
 }

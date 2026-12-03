@@ -24,8 +24,8 @@
   ); // hover of white elements, read-only fields
 
   // ---- Colors: status -----------------------------------------------------
-  // Info = planned line, open invoice; success = done line, paid invoice; error = problems,
-  // sent invoice, damage marks. Only the main colour is set: its background and its border
+  // Info = planned line, invoice to bill; success = done line, paid invoice; error = problems,
+  // overdue invoice, damage marks. Only the main colour is set: its background and its border
   // are mixed from it with the surface, so they follow when it changes. At 12% the background
   // is as light as --color-background (same OKLCH lightness, about 0.94).
   --color-info: #1d5bbf;
@@ -43,7 +43,8 @@
     var(--color-on-background)
   ); // hover of the red buttons
 
-  // Sent invoice: amber in the usual theme, waiting for the client.
+  // Invoice awaiting payment (sent, waiting for the client): amber in the usual theme, blue with
+  // the racing colours.
   --color-sent: #7a5c00;
   --color-sent-bg: color-mix(in srgb, var(--color-sent) 12%, var(--color-surface));
   --color-sent-line: color-mix(in srgb, var(--color-sent) 32%, var(--color-surface));
@@ -191,15 +192,15 @@
   --flag-red: #c4271b;
 
   --color-info: #7a5c00;
-  --color-info-bg: color-mix(in srgb, var(--flag-yellow) 50%, var(--color-surface));
+  --color-info-bg: color-mix(in srgb, var(--flag-yellow) 25%, var(--color-surface));
   --color-info-line: var(--flag-yellow);
 
   --color-sent: var(--flag-blue);
-  --color-sent-bg: color-mix(in srgb, var(--flag-blue) 12%, var(--color-surface));
+  --color-sent-bg: color-mix(in srgb, var(--flag-blue) 20%, var(--color-surface));
   --color-sent-line: color-mix(in srgb, var(--flag-blue) 32%, var(--color-surface));
 
   --color-success: #006b31;
-  --color-success-bg: color-mix(in srgb, var(--flag-green) 40%, var(--color-surface));
+  --color-success-bg: color-mix(in srgb, var(--flag-green) 20%, var(--color-surface));
   --color-success-line: var(--flag-green);
 
   --color-error: var(--flag-red);

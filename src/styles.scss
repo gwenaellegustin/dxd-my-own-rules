@@ -992,7 +992,7 @@ button {
   color: var(--color-on-background-soft);
 }
 
-// Counts or status chip under the text: icon + number; grey, blue (open invoices), red (sent)
+// Counts or status chip under the text: icon + number, in the tones of the status chips
 .side-card__badges {
   display: flex;
   flex-wrap: wrap;
@@ -1051,32 +1051,26 @@ html .is-highlighted {
   line-height: var(--line-height-single);
 }
 
-// Count with an icon (client cards of the side panel): grey, blue (open invoices), red (sent)
+// Count with an icon (client cards of the side panel): open worksheets only outlined (neutral);
+// invoices in the tones of the status chips (to bill, awaiting payment, overdue)
 .count-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-050);
   padding: var(--space-050) var(--space-200) var(--space-050) var(--space-100);
-  border: var(--stroke-border) solid transparent;
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
-  background: var(--color-hover);
+  background: none;
   color: var(--color-on-background-soft);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-single);
 
-  // Same colours as the status chips (Open / Sent) of the invoices
-  &--open {
-    background: var(--color-info-bg);
-    border-color: var(--color-info-line);
-    color: var(--color-info);
-  }
-
-  &--alert {
-    background: var(--color-error-bg);
-    border-color: var(--color-error-line);
-    color: var(--color-error);
+  &--open,
+  &--sent,
+  &--overdue {
+    border-color: transparent;
   }
 }
 
@@ -1459,65 +1453,49 @@ select.input {
 }
 
 // ---------------------------------------------------------------------------
-// Invoice status chip: <span class="status-chip status-chip--open|sent|paid|overdue">
+// Invoice status chip: <span class="status-chip status-chip--open|sent|overdue|paid">
 // ---------------------------------------------------------------------------
 
+// The colour says whose turn it is: warm = the garage acts (yellow: to bill; red: overdue, to
+// remind), blue = waiting for the client (awaiting payment), green = finished (paid), grey =
+// neutral. Solid when the garage has to act, light when it has nothing to do. Filled pills
+// without border, like the secondary controls. The count badges (.count-badge) take the same
+// tones.
 .status-chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-100);
   padding: var(--space-100) var(--space-200);
-  border: var(--stroke-border) solid transparent;
   border-radius: var(--radius-200);
+  background: var(--color-neutral);
+  color: var(--color-on-background-soft);
   font-size: var(--font-size-medium);
   font-weight: var(--font-weight-strong);
   line-height: var(--line-height-single);
   white-space: nowrap;
-  gap: var(--space-100);
+}
 
-  &::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    flex: none;
-    border-radius: var(--radius-circle);
-    background: currentColor;
-  }
+.status-chip--open,
+.count-badge--open {
+  background: var(--color-info-line);
+  color: var(--color-on-background);
+}
 
-  // Same look as the count badges: tinted background, border and text of the status colour
-  &--open {
-    background: var(--color-info-bg);
-    border-color: var(--color-info-line);
-    color: var(--color-info);
-  }
+.status-chip--sent,
+.count-badge--sent {
+  background: var(--color-sent-bg);
+  color: var(--color-sent);
+}
 
-  &--sent {
-    background: var(--color-sent-bg);
-    border-color: var(--color-sent-line);
-    color: var(--color-sent);
-  }
+.status-chip--overdue,
+.count-badge--overdue {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
 
-  &--overdue {
-    background: var(--color-error-bg);
-    border-color: var(--color-error-line);
-    color: var(--color-error);
-  }
-
-  &--paid {
-    background: var(--color-success-bg);
-    border-color: var(--color-success-line);
-    color: var(--color-success);
-
-    &::before {
-      border-radius: 1px;
-      background: conic-gradient(
-          var(--color-surface) 25%,
-          var(--color-success) 0 50%,
-          var(--color-surface) 0 75%,
-          var(--color-success) 0
-        )
-        0 0 / 4px 4px;
-    }
-  }
+.status-chip--paid {
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 // ---------------------------------------------------------------------------
