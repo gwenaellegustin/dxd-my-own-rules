@@ -55,7 +55,8 @@
   margin: 0;
 }
 
-// With the band: above the tab, the white space rounds into it (hollow quarter circle of one cell)
+// With the band: above the tab, the white space rounds into it (hollow quarter circle of one cell);
+// under the tab of a closed section too (not the last one: the band ends there)
 .section__header {
   position: relative;
   display: flex;
@@ -72,6 +73,21 @@
     height: calc(var(--cell-size) + 1px);
     background: radial-gradient(
       circle at 100% 0,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
+    pointer-events: none;
+  }
+
+  .work-area__content--band .section--collapsed:not(:last-child) &::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    background: radial-gradient(
+      circle at 100% 100%,
       transparent calc(var(--cell-size) - 0.5px),
       var(--color-neutral) var(--cell-size)
     );
@@ -107,14 +123,19 @@
     background: radial-gradient(circle at 100% 0, transparent calc(var(--cell-size) - 0.5px), var(--color-neutral) var(--cell-size));
   }
 
-  // Closed: nothing under the tab to join
-  .section--collapsed &,
-  .work-area__content--band .section--collapsed & {
+  // Closed: nothing under the tab to join. With the band, its left end still sits against it:
+  // grey behind its corners on that side
+  .section--collapsed & {
     background: none;
 
     &::after {
       display: none;
     }
+  }
+
+  .work-area__content--band .section--collapsed & {
+    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left / var(--cell-size) 100%
+      no-repeat;
   }
 
   &:hover .section__chevron {
