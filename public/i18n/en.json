@@ -37,7 +37,7 @@
     "untitled": "New worksheet",
     "empty": "No worksheet",
     "groups": {
-      "invoiced": "Done"
+      "invoiced": "Closed"
     }
   },
   "worksheet": {
@@ -48,7 +48,7 @@
     "kilometers": "Kilometers",
     "hours": "Hours",
     "comments": "Comments and tips",
-    "createInvoice": "Create the invoice",
+    "createInvoice": "Send to billing",
     "openInvoice": "Go to the invoice",
     "delete": "Delete the worksheet",
     "deleteTitle": "Delete the worksheet?",

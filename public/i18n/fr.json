@@ -37,7 +37,7 @@
     "untitled": "Nouvelle fiche",
     "empty": "Aucune fiche",
     "groups": {
-      "invoiced": "Terminées"
+      "invoiced": "Clôturées"
     }
   },
   "worksheet": {
@@ -48,7 +48,7 @@
     "kilometers": "Kilomètres",
     "hours": "Heures",
     "comments": "Observations et conseils",
-    "createInvoice": "Créer la facture",
+    "createInvoice": "Envoyer en facturation",
     "openInvoice": "Aller à la facture",
     "delete": "Supprimer la fiche",
     "deleteTitle": "Supprimer la fiche de travail ?",
