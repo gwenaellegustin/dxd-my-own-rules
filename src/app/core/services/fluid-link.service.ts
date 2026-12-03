@@ -38,6 +38,12 @@ export interface LinkOptions {
    * breaks when disconnected or when an end leaves the page
    */
   follow?: boolean;
+  /**
+   * The left end lower than the right one, not facing it (a card under the end of the band of the
+   * page): the link goes from it, along its height, to under the right one, then up into it (see
+   * `elbow`). For a right end one cell wide (a band)
+   */
+  elbow?: boolean;
   /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
   onBreak?: () => void;
 }
@@ -49,6 +55,7 @@ interface Link {
   /** The left end joins the link by its right side, the right end by its left side */
   ends: [LinkEnd, LinkEnd];
   follow: boolean;
+  elbow: boolean;
   onBreak?: () => void;
   phase: Phase;
   /** Start of the phase (ms) */
@@ -80,6 +87,11 @@ interface Shape {
   /** Where both ends are, visible */
   top: number;
   bottom: number;
+  /**
+   * Not facing each other, the left end lower (link option `elbow`): where it shows, the height
+   * of the part going across
+   */
+  low: { top: number; bottom: number } | null;
 }
 
 type Point = [number, number];
@@ -128,12 +140,18 @@ export class FluidLinkService {
    * them. Replaces the link of the same key (one breaks while the other grows). Unless it
    * `follow`s them, the link breaks as soon as one of them moves.
    */
-  connect(key: string, left: LinkEnd, right: LinkEnd, { follow = false, onBreak }: LinkOptions = {}): void {
+  connect(
+    key: string,
+    left: LinkEnd,
+    right: LinkEnd,
+    { follow = false, elbow = false, onBreak }: LinkOptions = {},
+  ): void {
     this.disconnect(key);
     this.links.push({
       key,
       ends: [left, right],
       follow,
+      elbow,
       onBreak,
       phase: 'pending',
       start: performance.now(),
@@ -208,7 +226,8 @@ export class FluidLinkService {
    */
   private canJoin(link: Link): boolean {
     const shape = this.shape(link);
-    if (shape.bottom - shape.top < cellSize() || shape.r.left < shape.l.right - 0.5) return false;
+    const facing = shape.bottom - shape.top >= cellSize();
+    if ((!facing && !shape.low) || shape.r.left < shape.l.right - 0.5) return false;
     // The elements are whole (not cut by their panel)
     const ranges = [shape.leftRange, shape.rightRange];
     const whole = link.ends.every((end, i) => {
@@ -227,9 +246,11 @@ export class FluidLinkService {
    */
   private between(link: Link, shape: Shape): HTMLElement[] {
     const found = new Set<HTMLElement>();
-    const height = shape.bottom - shape.top;
+    // Along the neck, or along the part going across (elbow)
+    const { top, bottom } = shape.low ?? shape;
+    const height = bottom - top;
     for (let x = shape.l.right + 2; x < shape.r.left - 1; x += 6) {
-      for (const y of [shape.top + height / 4, shape.top + height / 2, shape.bottom - height / 4]) {
+      for (const y of [top + height / 4, top + height / 2, bottom - height / 4]) {
         const hit = document.elementFromPoint(x, y);
         if (!(hit instanceof HTMLElement)) continue;
         link.ends.forEach((end, i) => {
@@ -271,7 +292,27 @@ export class FluidLinkService {
     const [leftRange, rightRange] = link.clips.map(visibleRange);
     const top = Math.max(l.top, r.top, leftRange[0], rightRange[0]);
     const bottom = Math.min(l.bottom, r.bottom, leftRange[1], rightRange[1]);
-    return { l, r, leftRange, rightRange, top, bottom };
+    return { l, r, leftRange, rightRange, top, bottom, low: this.low(link, l, r, leftRange, rightRange, bottom - top) };
+  }
+
+  /**
+   * The elbow (link option `elbow`): not facing the right end over a cell, the left one goes
+   * lower than it (one cell of it at least shows), and the end of the right one shows
+   */
+  private low(
+    link: Link,
+    l: LinkBox,
+    r: LinkBox,
+    leftRange: [number, number],
+    rightRange: [number, number],
+    facing: number,
+  ): { top: number; bottom: number } | null {
+    if (!link.elbow || facing >= cellSize()) return null;
+    const top = Math.max(l.top, leftRange[0], rightRange[0]);
+    const bottom = Math.min(l.bottom, leftRange[1], rightRange[1]);
+    const lower = top >= r.top && bottom > r.bottom + 0.5;
+    const shown = r.bottom >= rightRange[0] && r.bottom <= rightRange[1];
+    return lower && shown && bottom - top >= cellSize() ? { top, bottom } : null;
   }
 
   private render(link: Link): void {
@@ -282,7 +323,10 @@ export class FluidLinkService {
     const p = link.progress;
     const [left, right] = link.toward === 'left' ? [p, p ** 3] : link.toward === 'right' ? [p ** 3, p] : [p, p];
     const solid = link.ends.map((end) => !!end.box) as [boolean, boolean];
-    link.path!.setAttribute('d', drop(shape, left, right, cellSize(), solid));
+    link.path!.setAttribute(
+      'd',
+      shape.low ? elbow(shape, left, right, cellSize()) : drop(shape, left, right, cellSize(), solid),
+    );
     // Cut out on their very edge: the link never covers their border (but its `overlap`)
     const ends = link.ends.map((end, i) =>
       end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, end.overlap ?? 0),
@@ -375,6 +419,85 @@ function drop(shape: Shape, pL: number, pR: number, cell: number, solid: [boolea
     }
   }
   return shapes.map(polygon).join(' ');
+}
+
+/**
+ * The link from a left end lower than the right one (a card under the end of the band of the
+ * page, link option `elbow`): across, as high as the left end, to the far side of the right one,
+ * then up into it, as wide as it. Each part grows from its end (`pL` / `pR` of its growth) with a
+ * round tip, the one across from inside the round end of the left one, the one going down from
+ * inside the right one (solid: its round corner is filled); they meet in the corner, round outside
+ * (one cell). Then the inside of the corner rounds (hollow quarter circle of one cell), and so does
+ * the white space beside the right end where it stops.
+ */
+function elbow(shape: Shape, pL: number, pR: number, cell: number): string {
+  const { l, r, low } = shape;
+  if (!low || Math.max(pL, pR) <= 0.001) return '';
+  const { top, bottom } = low;
+  const shapes: Point[][] = [];
+
+  // Once they have met (the end of the growth): the tips become the corner, round outside (one
+  // cell at most), and the inside of the corner rounds
+  const met = Math.min(1, Math.max(0, (Math.min(pL, pR) - 0.9) / 0.1));
+  const width = r.right - r.left;
+  const outside = Math.min(cell, width, bottom - top);
+
+  // Across
+  const startX = l.right - Math.min(cell, (l.right - l.left) / 2);
+  const tipX = l.right + (r.right - l.right) * pL;
+  const across = Math.min((bottom - top) / 2, cell, tipX - startX);
+  if (tipX - startX > 0.5) {
+    const corner = across + (outside - across) * met;
+    shapes.push(boxPoints(startX, top, tipX, bottom, [0, across * (1 - met), corner, 0]));
+  }
+
+  // Down
+  const startY = r.bottom - Math.min(cell, r.bottom - r.top);
+  const tipY = r.bottom + (bottom - r.bottom) * pR;
+  const down = Math.min(width / 2, tipY - startY);
+  const corner = down + (outside - down) * met;
+  if (tipY - startY > 0.5) shapes.push(boxPoints(r.left, startY, r.right, tipY, [0, 0, corner, down * (1 - met)]));
+
+  const inner = Math.min(cell, r.left - l.right, top - r.top) * met;
+  if (inner > 0.5) {
+    const points = arc(r.left - inner, top - inner, inner, Math.PI / 2, 0);
+    points.push([r.left + 1, top - inner], [r.left + 1, top + 1], [r.left - inner, top + 1]);
+    shapes.push(points);
+  }
+  // The white space beside the right end, where it stops
+  const beside = Math.min(cell, Math.max(0, tipY - r.bottom - corner));
+  if (beside > 0.5) {
+    const points = arc(r.right + beside, r.bottom + beside, beside, -Math.PI / 2, -Math.PI);
+    points.push([r.right - 1, r.bottom + beside], [r.right - 1, r.bottom - 1], [r.right + beside, r.bottom - 1]);
+    shapes.push(points);
+  }
+  return shapes.map(polygon).join(' ');
+}
+
+/** Points of an arc of a circle, from one angle to another (radians, y down) */
+function arc(cx: number, cy: number, radius: number, from: number, to: number): Point[] {
+  const points: Point[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const angle = from + ((to - from) * i) / 12;
+    points.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
+  }
+  return points;
+}
+
+/** Outline of a box with round corners (top left, top right, bottom right, bottom left) */
+function boxPoints(
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+  [tl, tr, br, bl]: [number, number, number, number],
+): Point[] {
+  return [
+    ...arc(left + tl, top + tl, tl, Math.PI, 1.5 * Math.PI),
+    ...arc(right - tr, top + tr, tr, -Math.PI / 2, 0),
+    ...arc(right - br, bottom - br, br, 0, Math.PI / 2),
+    ...arc(left + bl, bottom - bl, bl, Math.PI / 2, Math.PI),
+  ];
 }
 
 /**

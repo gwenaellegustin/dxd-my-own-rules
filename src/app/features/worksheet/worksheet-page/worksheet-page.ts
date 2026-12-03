@@ -105,6 +105,7 @@ export class WorksheetPage {
       const content = this.content()?.nativeElement;
       return content && { element: content, box: () => bandBox(content) };
     },
+    elbow: true,
   });
 
   constructor() {

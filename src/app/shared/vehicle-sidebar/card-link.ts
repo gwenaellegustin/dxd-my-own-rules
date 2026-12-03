@@ -11,6 +11,11 @@ export interface CardLinkOptions {
   open: () => boolean;
   /** What the card opens, once rendered (joined again when it changes) */
   target: () => LinkEnd | undefined;
+  /**
+   * The target is a band (one cell wide): a card lower than its end is joined to it all the same,
+   * the link going under it and up into it (LinkOptions.elbow)
+   */
+  elbow?: boolean;
 }
 
 export interface CardLink {
@@ -27,7 +32,7 @@ export interface CardLink {
  * change. Desktop only: below, the open panel covers the work area. To be called in an injection
  * context (a field or the constructor of the page)
  */
-export function cardLink({ shown, open, target }: CardLinkOptions): CardLink {
+export function cardLink({ shown, open, target, elbow = false }: CardLinkOptions): CardLink {
   const links = inject(FluidLinkService);
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -46,7 +51,7 @@ export function cardLink({ shown, open, target }: CardLinkOptions): CardLink {
         return;
       }
       // Over the border of the card (grey like the link): no light seam along its round corners
-      links.connect(KEY, { element: card, overlap: 1 }, end, { follow: true });
+      links.connect(KEY, { element: card, overlap: 1 }, end, { follow: true, elbow });
     });
   };
 
