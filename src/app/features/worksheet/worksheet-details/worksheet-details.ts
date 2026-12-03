@@ -27,9 +27,6 @@ interface DamageLegend {
   templateUrl: './worksheet-details.html',
   styleUrl: './worksheet-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // As high as a whole number of grid cells (fields or diagram, the taller), so the sections
-  // under it stay on the grid
-  hostDirectives: [SnapToGrid],
   host: { '[class.with-band]': 'band()' },
 })
 export class WorksheetDetails {

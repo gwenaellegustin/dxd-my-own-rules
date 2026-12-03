@@ -5,8 +5,6 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-800);
-  // Rounded up to whole grid cells (SnapToGrid); in calc(), a space slightly negative is taken as 0
-  padding-bottom: calc(var(--snap-y, 0px));
 
   @include bp.area-below(bp.$width-sm) {
     flex-direction: column;
