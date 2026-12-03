@@ -121,7 +121,48 @@
     "hours": "",
     "comments": "",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "drainPlugWasher": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {}
+      },
+      "oilFilter": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {}
+      },
+      "chainKit": {
+        "planned": true,
+        "done": false,
+        "note": "15/43",
+        "values": {}
+      },
+      "battery": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {}
+      },
+      "partsOther": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "text": "Douille roues AR 55/12"
+        }
+      },
+      "partsOther~2": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "text": "Crache barre / tampons ?"
+        }
+      }
+    }
   },
   {
     "id": "ws-1005",
@@ -180,25 +221,23 @@
     "comments": "• Kit chaîne usé : à changer à la prochaine intervention",
     "damages": [],
     "lines": {
-      "labourOther": {
+      "tyreFitting": {
         "planned": true,
         "done": true,
         "note": "",
         "values": {
-          "text": "Changement des pneus"
+          "quantity": "2"
         }
       },
-      "labourOther~2": {
+      "chainKit": {
         "planned": true,
         "done": false,
         "note": "",
-        "values": {
-          "text": "Changement du kit chaîne"
-        }
+        "values": {}
       }
     },
     "carryOver": [
-      "labourOther~2"
+      "chainKit"
     ]
   },
   {
@@ -264,6 +303,57 @@
     "hours": "",
     "comments": "• Niveau d'huile à contrôler tous les 5'000 km",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "km": "20'000",
+          "size": "small"
+        }
+      },
+      "labourOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Contrôle, nettoyage et réglage de la chaîne"
+        }
+      },
+      "oilFilter": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "airFilter": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "chainKit": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "10W/40 moto"
+        },
+        "quantity": "3.50"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   }
 ]

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,14 +16,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Icon } from '../../../shared/icon/icon';
-import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
-import { Clearable } from '../../../shared/clearable/clearable';
-import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { LineField, TemplateLine } from '../../../core/models/worksheet-template.model';
 import { LineFieldValue, LineState, hasLineValues } from '../../../core/models/worksheet.model';
+import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
+import { Clearable } from '../../../shared/clearable/clearable';
+import { Icon } from '../../../shared/icon/icon';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 
 /** Wait after a click on the line: a second click within it makes a double click (Done only) */
 const DOUBLE_CLICK_DELAY = 250;
@@ -130,9 +130,12 @@ export class TaskLine implements OnInit {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Colour of the line */
-  private readonly tone = computed(() => (this.state().done ? 'done' : this.state().planned ? 'planned' : 'none'));
+  private readonly tone = computed(() =>
+    this.state().done ? 'done' : this.state().planned ? 'planned' : 'none',
+  );
   /** Last press on the line: where (in the line) and when, with the size of the line then */
-  private lastPress: { x: number; y: number; width: number; height: number; at: number } | null = null;
+  private lastPress: { x: number; y: number; width: number; height: number; at: number } | null =
+    null;
   /** The two classes of the spreading colour alternate, so a new change restarts it */
   private revealClass: 'line--reveal-a' | 'line--reveal-b' = 'line--reveal-b';
 
@@ -169,7 +172,10 @@ export class TaskLine implements OnInit {
     if (!press || Date.now() - press.at > REVEAL_WINDOW) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Distance to the farthest corner: the circle then covers the whole line
-    const radius = Math.hypot(Math.max(press.x, press.width - press.x), Math.max(press.y, press.height - press.y));
+    const radius = Math.hypot(
+      Math.max(press.x, press.width - press.x),
+      Math.max(press.y, press.height - press.y),
+    );
     this.host.style.setProperty('--reveal-x', `${press.x}px`);
     this.host.style.setProperty('--reveal-y', `${press.y}px`);
     this.host.style.setProperty('--reveal-r', `${Math.ceil(radius)}px`);
@@ -202,7 +208,10 @@ export class TaskLine implements OnInit {
     if (this.pendingPlanned !== undefined) {
       clearTimeout(this.pendingPlanned);
       this.pendingPlanned = undefined;
-    } else if (this.plannedBeforeClick !== null && this.state().planned !== this.plannedBeforeClick) {
+    } else if (
+      this.plannedBeforeClick !== null &&
+      this.state().planned !== this.plannedBeforeClick
+    ) {
       // A slow double click: its first click already toggled "Planned", put it back
       changes.planned = this.plannedBeforeClick;
     }
@@ -224,7 +233,9 @@ export class TaskLine implements OnInit {
   }
 
   protected updateQuantity(quantity: string): void {
-    this.stateChange.emit(this.planIfFirstText({ quantity }, this.state().quantity ?? null, quantity));
+    this.stateChange.emit(
+      this.planIfFirstText({ quantity }, this.state().quantity ?? null, quantity),
+    );
   }
 
   protected value(field: LineField): LineFieldValue {
@@ -247,10 +258,16 @@ export class TaskLine implements OnInit {
    * line as planned; it can be unchecked afterwards and is not checked again while the field stays
    * filled.
    */
-  private planIfFirstText(changes: Partial<LineState>, before: LineFieldValue, after: LineFieldValue): Partial<LineState> {
+  private planIfFirstText(
+    changes: Partial<LineState>,
+    before: LineFieldValue,
+    after: LineFieldValue,
+  ): Partial<LineState> {
     const filled = (value: LineFieldValue) =>
       Array.isArray(value) ? value.length > 0 : typeof value === 'string' && value.trim() !== '';
-    return !this.state().planned && !filled(before) && filled(after) ? { ...changes, planned: true } : changes;
+    return !this.state().planned && !filled(before) && filled(after)
+      ? { ...changes, planned: true }
+      : changes;
   }
 
   /** Radio group: 0 or 1 value. Clicking the selected option clears the group. */
@@ -261,7 +278,10 @@ export class TaskLine implements OnInit {
   protected toggleOption(field: LineField, option: string): void {
     const current = this.value(field);
     const list = Array.isArray(current) ? current : [];
-    this.setValue(field, list.includes(option) ? list.filter((v) => v !== option) : [...list, option]);
+    this.setValue(
+      field,
+      list.includes(option) ? list.filter((v) => v !== option) : [...list, option],
+    );
   }
 
   /** Unique name for radio groups (one worksheet is displayed at a time) */

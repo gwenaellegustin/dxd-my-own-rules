@@ -135,14 +135,25 @@
       "technicalInspection": "Présentation du véhicule au contrôle technique",
       "brakes": "Remplacé frein",
       "brakeCalipers": "Dégrippé étrier de frein + nettoyé et graissé, guides et appuis des plaquettes",
-      "alignment": "Contrôle et réglage de la géométrie de l'essieu + essai"
+      "alignment": "Contrôle et réglage de la géométrie de l'essieu + essai",
+      "motorcycleInspectionPreparation": "Préparation expertise moto (pneus, freins, chaîne/transmission, éclairage, direction, suspension, fuites/niveaux)",
+      "motorcycleTyres": "Pneus",
+      "motorcycleBrakes": "Freins",
+      "motorcycleChain": "Chaîne / transmission",
+      "motorcycleLights": "Éclairage",
+      "motorcycleSteering": "Direction",
+      "motorcycleSuspension": "Suspension",
+      "motorcycleLeaks": "Fuites / niveaux",
+      "motorcycleWash": "Lavage châssis et moteur"
     },
     "parts": {
       "title": "Pièces",
       "drainPlugWasher": "Joint du bouchon de vidange",
       "oilFilter": "Filtre à huile",
       "airFilter": "Filtre à air",
-      "cabinAirFilter": "Filtre à pollen"
+      "cabinAirFilter": "Filtre à pollen",
+      "chainKit": "Kit chaîne",
+      "battery": "Batterie"
     },
     "fluids": {
       "title": "Liquides",
