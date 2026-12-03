@@ -16,33 +16,47 @@
 
 // The client: its details, vehicles, worksheets and invoices, a cell apart. With the side panel
 // open (--band), like the worksheet: on their left a grey band one cell wide, from the top of the
-// details to the bottom of the invoices (in the padding of the page), its left corners round; the
-// grey grounds of the fields, tabs and rows join it. Between the side panel and the band the grid
-// shows: only the card shown joins the band, by a fluid link (ClientsPage.card)
+// details to the bottom of the vehicles (in the padding of the page), its left corners round; the
+// grey grounds of the fields, of the vehicles and of their tab join it. Between the side panel and
+// the band the grid shows: only the card shown joins the band, by a fluid link (ClientsPage.card)
 .client-sheet {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-800);
+}
 
-  // 1px under the grey grounds on both sides (the fields, the card shown): no light seam between
-  // them at fractional sizes. It fades in / out as the side panel opens / closes
+// The band, in two parts: along the details (and the space under them), along the vehicles. 1px
+// under the grey grounds on both sides (the fields, the card shown) and over each other: no light
+// seam at fractional sizes. It fades in / out as the side panel opens / closes
+.client-fields::before,
+.client-vehicles::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--cell-size) - 1px);
+  width: calc(var(--cell-size) + 2px);
+  background: var(--color-neutral);
+  opacity: 0;
+  transition: opacity var(--transition-panel-out);
+  pointer-events: none;
+
+  .client-sheet--band & {
+    opacity: 1;
+  }
+}
+
+.client-fields::before {
+  top: 0;
+  bottom: calc(-1 * var(--space-800) - 1px);
+  border-radius: var(--radius-200) 0 0 0;
+}
+
+.client-vehicles {
+  position: relative;
+
   &::before {
-    content: '';
-    position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(-1 * var(--cell-size) - 1px);
-    width: calc(var(--cell-size) + 2px);
-    background: var(--color-neutral);
-    border-radius: var(--radius-200) 0 0 var(--radius-200);
-    opacity: 0;
-    transition: opacity var(--transition-panel-out);
-    pointer-events: none;
-  }
-
-  &--band::before {
-    opacity: 1;
+    border-radius: 0 0 0 var(--radius-200);
   }
 }
 
@@ -121,14 +135,30 @@
   }
 }
 
-// The vehicles hint stays with the title while the add action occupies the right edge
-.vehicles-head {
-  flex-wrap: wrap;
+// Vehicles on the left (two fifths, on the grid), open worksheets and invoices on the right, a
+// cell apart; one column on narrow screens
+.client-columns {
+  display: grid;
+  grid-template-columns: round(nearest, 40%, var(--cell-size)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-800);
+
+  @include bp.area-below(bp.$width-sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
+.client-documents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-800);
+}
+
+// "Add a vehicle": under the vehicles, as wide as them (row and round button). Over the band
+// (its border stays whole)
 .vehicles-add {
-  margin-left: auto;
-  flex: none;
+  position: relative;
+  width: 100%;
 }
 
 // No worksheet / invoice: under the title tab
@@ -136,25 +166,12 @@
   padding: var(--space-200) var(--space-400);
 }
 
-// The groups (vehicles, worksheets, invoices) with the band, like the sections of the worksheet:
-// the white space above the tab and under the group rounds into the band (hollow quarter circle
-// of one cell; not under the last one, where the band ends); the tab and the ground of the rows
-// join it
-.client-sheet--band {
-  .row-group {
-    position: relative;
-  }
-
-  .row-group:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: calc(100% - 1px);
-    left: -1px;
-    width: calc(var(--cell-size) + 1px);
-    height: calc(var(--cell-size) + 1px);
-    @include fillet.hollow-corner('100% 100%');
-    pointer-events: none;
-  }
+// The vehicles with the band, like a section of the worksheet: the white space above the tab
+// rounds into the band (hollow quarter circle of one cell); grey along the round ends on the left
+// (the tab, every vehicle, "Add a vehicle") down to the end of the band, so they all join it
+.client-sheet--band .client-vehicles {
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+    var(--cell-size) 100% no-repeat;
 
   .row-group__head {
     position: relative;
@@ -168,34 +185,6 @@
       height: calc(var(--cell-size) + 1px);
       @include fillet.hollow-corner('100% 0');
       pointer-events: none;
-    }
-  }
-
-  // The tab against the band: grey behind its corners on that side; joined to its rows (global
-  // fillet.tab-join), grey under its bottom half from the left edge too
-  .row-group__title {
-    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left / var(--cell-size)
-      100% no-repeat;
-  }
-
-  .row-group:has(.row-group__rows:not([hidden]) > *) .row-group__title {
-    background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom / 100% 50% no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 50%
-        no-repeat;
-  }
-
-  // The ground of the rows from the left edge; the vehicles only there (along their round ends)
-  .row-group__rows {
-    background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100%
-        no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left center /
-        calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
-
-    &:has(> .vehicle-row) {
-      background: linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
-        var(--cell-size) 100% no-repeat;
     }
   }
 }

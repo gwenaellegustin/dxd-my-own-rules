@@ -63,7 +63,7 @@ export class ClientsPage {
   /** Route parameter `:id` (bound via withComponentInputBinding) */
   readonly id = input<string>();
 
-  /** The card shown joins the band on the left of the client (details, vehicles, documents) */
+  /** The card shown joins the band on the left of the client (details, vehicles) */
   protected readonly card = cardLink({
     shown: this.id,
     open: () => this.layout().sidebarOpen(),
@@ -71,6 +71,7 @@ export class ClientsPage {
       const sheet = this.sheet()?.nativeElement;
       return sheet && { element: sheet, box: () => bandBox(sheet) };
     },
+    elbow: true,
   });
 
   protected readonly sortOptions: SortOption[] = [
@@ -289,17 +290,18 @@ export class ClientsPage {
 }
 
 /**
- * The grey band on the left of the client (.client-sheet--band::before): one cell wide, from the
- * top of its details to the bottom of its invoices, its left corners round
+ * The grey band on the left of the client (.client-sheet--band): one cell wide, from the top of
+ * its details to the bottom of its vehicles, its left corners round
  */
 function bandBox(sheet: HTMLElement): LinkBox {
   const rect = sheet.getBoundingClientRect();
+  const end = sheet.querySelector('.client-vehicles')?.getBoundingClientRect() ?? rect;
   const cell = parseFloat(getComputedStyle(sheet).getPropertyValue('--cell-size'));
   return {
     left: rect.left - cell,
     right: rect.left,
     top: rect.top,
-    bottom: rect.bottom,
+    bottom: end.bottom,
     radii: [cell, 0, 0, cell],
   };
 }
