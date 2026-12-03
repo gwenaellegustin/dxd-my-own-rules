@@ -80,7 +80,10 @@ export interface VehicleCardGroup {
   host: { '[class.is-open]': 'open()', '[class.is-opening]': 'opening()', '[class.is-closing]': 'leave.leaving()' },
 })
 export class VehicleSidebar {
+  /** Name of the panel (rail, screen readers): no title is shown when it is open */
   readonly titleKey = input.required<string>();
+  /** Placeholder of the search, saying what it looks in ("Search worksheets") */
+  readonly searchKey = input('common.search');
   /** Icon of the panel button (open and collapsed) */
   readonly icon = input.required<IconName>();
   readonly groups = input.required<VehicleCardGroup[]>();

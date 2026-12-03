@@ -34,6 +34,7 @@
     "resizePanel": "Drag to resize the panel (double click: default width)"
   },
   "worksheets": {
+    "search": "Search worksheets",
     "title": "Worksheets",
     "new": "New worksheet",
     "untitled": "New worksheet",
@@ -202,6 +203,7 @@
     "confirm": "Confirm"
   },
   "invoices": {
+    "search": "Search invoices",
     "title": "Invoices",
     "empty": "No invoice yet.",
     "groups": {
@@ -253,6 +255,7 @@
     "markPaid": "Mark as paid"
   },
   "clients": {
+    "search": "Search clients",
     "title": "Clients",
     "empty": "No client.",
     "vehicles": "Vehicles",
@@ -393,6 +396,7 @@
       "danger": "Delete",
       "deleteConfirm": "Delete confirmation",
       "disabled": "Disabled",
+      "outlined": "Outlined",
       "subtle": "Subtle",
       "label": "Label",
       "placeholder": "Placeholder",

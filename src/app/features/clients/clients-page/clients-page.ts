@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ClientService } from '../../../core/services/client.service';
@@ -39,6 +40,7 @@ import { familyName, sameName } from '../../../core/utils/names';
     Clearable,
     Icon,
     MoneyPipe,
+    SnapToGrid,
   ],
   templateUrl: './clients-page.html',
   styleUrl: './clients-page.scss',

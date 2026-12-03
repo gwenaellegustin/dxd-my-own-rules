@@ -558,6 +558,25 @@ button {
     cursor: default;
   }
 
+  // Adds something (a worksheet, a client, a vehicle): no fill, a dashed outline and grey text;
+  // on hover, the grey of the cards on hover, darker outline and text
+  &--outlined {
+    border: var(--stroke-border) dashed var(--color-on-background-faint);
+    background: var(--color-surface);
+    color: var(--color-on-background-faint);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover:not(:disabled),
+    &.is-hover {
+      border-color: var(--color-on-background);
+      background: var(--color-hover);
+      color: var(--color-on-background);
+    }
+  }
+
   // Destructive action (delete)
   &--danger {
     background: var(--color-error);
@@ -708,7 +727,7 @@ button {
   }
 
   // Not shown: dimmed
-  &:not(.vehicle-tile--checked, .vehicle-tile--add) {
+  &:not(.vehicle-tile--checked) {
     color: var(--color-on-background-faint);
 
     .vehicle-tile__body * {
@@ -720,16 +739,6 @@ button {
   &--checked {
     border: var(--stroke-strong) solid var(--color-on-background);
     padding: calc(var(--space-400) - var(--stroke-strong) + var(--stroke-border));
-  }
-
-  // "Add a vehicle": a dashed tile
-  &--add {
-    justify-content: center;
-    min-height: var(--control-height);
-    border-style: dashed;
-    color: var(--color-on-background);
-    font: inherit;
-    cursor: pointer;
   }
 }
 

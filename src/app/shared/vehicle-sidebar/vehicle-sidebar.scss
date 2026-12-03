@@ -2,9 +2,20 @@
 
 @include side-panel.side-panel(left);
 
-// Search and buttons: pills side by side, touching (global .search-row)
+// First row: the button closing the panel (no title: only the button), the search, the order,
+// touching (global .search-row)
 .search-row {
   gap: 0;
+
+  .panel__title {
+    flex: none;
+    width: auto;
+  }
+}
+
+// "New worksheet / client": on the whole row under them
+.panel__new {
+  width: 100%;
 }
 
 // Groups one under the other; in a group the cards touch each other. No scrollbar (wheel, touch,

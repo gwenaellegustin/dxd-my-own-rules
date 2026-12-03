@@ -34,6 +34,7 @@
     "resizePanel": "Glisser pour redimensionner le panneau (double clic : largeur par défaut)"
   },
   "worksheets": {
+    "search": "Rechercher dans les fiches",
     "title": "Fiches de travail",
     "new": "Nouvelle fiche",
     "untitled": "Nouvelle fiche",
@@ -202,6 +203,7 @@
     "confirm": "Valider"
   },
   "invoices": {
+    "search": "Rechercher dans les factures",
     "title": "Factures",
     "empty": "Aucune facture pour le moment.",
     "groups": {
@@ -253,6 +255,7 @@
     "markPaid": "Marquer comme payée"
   },
   "clients": {
+    "search": "Rechercher dans les clients",
     "title": "Clients",
     "empty": "Aucun client.",
     "vehicles": "Véhicules",
@@ -393,6 +396,7 @@
       "danger": "Supprimer",
       "deleteConfirm": "Confirmation de suppression",
       "disabled": "Désactivé",
+      "outlined": "Contour",
       "subtle": "Discret",
       "label": "Libellé",
       "placeholder": "Texte d'exemple",

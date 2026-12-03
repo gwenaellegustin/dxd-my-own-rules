@@ -154,7 +154,9 @@ export class DesignSystemPage {
     { key: 'secondary', cls: 'button', lead: 'pdf', withIcon: true },
     // Red only to confirm a deletion (the delete buttons of the pages are secondary)
     { key: 'danger', row: 'deleteConfirm', cls: 'button button--danger' },
-    // Always with an icon in the app (add a line, a rule, a vehicle…)
+    // Adds an item: a worksheet, a client (side panels), a vehicle
+    { key: 'outlined', cls: 'button button--outlined', lead: 'plus-circle' },
+    // Always with an icon in the app (add a line, an option, a rule in the settings)
     { key: 'subtle', cls: 'button-subtle', lead: 'plus-circle' },
     { key: 'icon', cls: 'icon-button', icon: 'note', iconSize: 'medium' },
     { key: 'iconPrimary', cls: 'icon-button icon-button--primary', icon: 'left-panel-close', iconSize: 'large' },

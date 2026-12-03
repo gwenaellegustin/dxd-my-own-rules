@@ -2,6 +2,7 @@
   <app-vehicle-sidebar
     sidebar
     titleKey="clients.title"
+    searchKey="clients.search"
     icon="person"
     emptyKey="clients.empty"
     newLabelKey="clients.new"
@@ -134,11 +135,11 @@
               </span>
             </div>
           }
-          <button type="button" class="vehicle-tile vehicle-tile--add" (click)="addVehicle(c)">
-            <app-icon name="plus-circle" size="small" />
-            {{ 'clients.addVehicle' | translate }}
-          </button>
         </div>
+        <button type="button" class="button button--outlined block__add" appSnap="inline" (click)="addVehicle(c)">
+          <app-icon name="plus-circle" size="small" />
+          {{ 'clients.addVehicle' | translate }}
+        </button>
       </section>
 
       <section class="block" aria-labelledby="client-worksheets">

@@ -66,3 +66,8 @@
   flex-direction: column;
   gap: var(--space-200);
 }
+
+// "Add a vehicle": a button under the vehicles, as wide as its text
+.block__add {
+  align-self: flex-start;
+}
