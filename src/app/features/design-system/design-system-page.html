@@ -658,45 +658,43 @@
           {{ 'designSystem.components.vehicleTiles' | translate }}
         </h2>
         <p class="usage">{{ 'designSystem.samples.vehicleTilesUsage' | translate }}</p>
-        <div class="vehicle-tiles">
+        <div class="vehicle-samples">
           @for (state of vehicleStates; track state) {
             <div class="state-sample">
               <span class="text-small text-secondary">{{
                 'designSystem.states.' + state | translate
               }}</span>
-              <div
-                class="vehicle-tile"
-                [class.vehicle-tile--checked]="state !== 'hidden'"
-                [class.is-hover]="state === 'hover'"
-              >
-                <span class="vehicle-tile__toggle">
-                  <span class="vehicle-tile__check" aria-hidden="true">
-                    @if (state !== 'hidden') {
-                      <app-icon name="check" size="small" />
-                    }
+              <div class="vehicle-row" [class.vehicle-row--hidden]="state === 'hidden'">
+                <span class="list-row vehicle-row__card" [class.is-hover]="state === 'hover'">
+                  <span class="vehicle-row__toggle">
+                    <span class="vehicle-row__check" aria-hidden="true">
+                      @if (state !== 'hidden') {
+                        <app-icon name="check" size="small" />
+                      }
+                    </span>
+                    <app-vehicle-logo vehicle="Triumph Street Triple RS" kind="motorcycle" />
+                    <span class="list-row__main">
+                      <span class="text-strong">Triumph Street Triple RS</span>
+                      <span class="text-secondary">VD 5841</span>
+                    </span>
                   </span>
-                  <app-vehicle-logo vehicle="Triumph Street Triple RS" kind="motorcycle" />
-                  <span class="vehicle-tile__body">
-                    <span class="text-strong">Triumph Street Triple RS</span>
-                    <span class="text-secondary text-small">VD 5841</span>
+                  <span class="vehicle-row__more">
+                    <button
+                      type="button"
+                      class="icon-button vehicle-row__more-button"
+                      [attr.aria-label]="'clients.vehicleActions' | translate"
+                    >
+                      <app-icon name="more" />
+                    </button>
                   </span>
                 </span>
-                <span class="vehicle-tile__buttons">
-                  <button
-                    type="button"
-                    class="icon-button"
-                    [attr.aria-label]="'designSystem.iconNames.registration' | translate"
-                  >
-                    <app-icon name="registration" />
-                  </button>
-                  <button
-                    type="button"
-                    class="icon-button"
-                    [attr.aria-label]="'designSystem.iconNames.tool' | translate"
-                  >
-                    <app-icon name="tool" />
-                  </button>
-                </span>
+                <button
+                  type="button"
+                  class="icon-button icon-button--secondary"
+                  [attr.aria-label]="'designSystem.iconNames.registration' | translate"
+                >
+                  <app-icon name="registration" size="large" />
+                </button>
               </div>
             </div>
           }
@@ -745,20 +743,6 @@
             </span>
             <span class="list-row__amount">CHF 1'250.00</span>
             <span class="status-chip status-chip--open">info</span>
-            <app-icon name="chevron-right" />
-          </div>
-        </div>
-        <!-- Finished: grey row (and grey card in the side panel) -->
-        <div class="state-sample">
-          <span class="text-small text-secondary">{{ 'designSystem.states.done' | translate }}</span>
-          <div class="list-row list-row--done">
-            <app-vehicle-logo vehicle="Bus" kind="car" />
-            <span class="list-row__main">
-              <span class="text-strong">{{ 'invoice.number' | translate: { number: 41 } }}</span>
-              <span class="text-secondary">Bus · 03.11.2026</span>
-            </span>
-            <span class="list-row__amount">CHF 860.00</span>
-            <span class="status-chip status-chip--paid">success</span>
             <app-icon name="chevron-right" />
           </div>
         </div>

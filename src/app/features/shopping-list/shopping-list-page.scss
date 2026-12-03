@@ -5,48 +5,34 @@
   display: contents;
 }
 
+// The days one under the other, a cell apart (like the sections of a worksheet)
 .content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
+  gap: var(--space-800);
   max-width: calc(var(--page-max-width) + 2 * var(--space-400));
   margin-inline: auto;
   padding: var(--space-400);
   padding-bottom: var(--page-bottom-space);
 }
 
-.day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-}
-
-// One item: ordered checkbox, quantity × label, links, delete
+// One item (a row, global .list-row): ordered checkbox, quantity × label, links, delete. Clicking
+// it checks / unchecks it
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
-  border-radius: var(--radius-200);
   cursor: pointer;
   user-select: none;
-  transition: border-color var(--transition-fast);
 
-  &:hover {
-    border-color: var(--color-on-background);
+  // Ordered: label struck through (the "Ordered" chip says it; no colour on the whole row)
+  &--ordered .item__label {
+    color: var(--color-on-background-soft);
+    text-decoration: line-through;
   }
+}
 
-  // Ordered: same green as a done line, label struck through
-  &--ordered {
-    background: var(--color-success-bg);
-
-    .item__label {
-      color: var(--color-on-background-soft);
-      text-decoration: line-through;
-    }
-  }
+// One cell, like the buttons of a line of the worksheet: the row stays two cells high
+.item__remove {
+  width: var(--control-height-inline);
+  height: var(--control-height-inline);
 }
 
 .item__main {

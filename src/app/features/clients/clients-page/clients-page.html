@@ -80,59 +80,98 @@
         </div>
       </section>
 
-      <!-- Vehicles: each tile shows / hides the worksheets and invoices of that vehicle -->
-      <section class="block" aria-labelledby="client-vehicles">
-        <h3 class="text-subheading" id="client-vehicles">{{ 'clients.vehicles' | translate }}</h3>
-        <p class="text-secondary text-small">{{ 'clients.vehiclesHint' | translate }}</p>
-        <div class="vehicle-tiles">
-          @for (vehicle of c.vehicles; track vehicle.id) {
+      <!-- Vehicles: each row shows / hides the worksheets and invoices of that vehicle; its
+           actions in the menu at its end; its registration document in the round button next to
+           it. The archived ones last, dimmed -->
+      <section class="row-group" aria-labelledby="client-vehicles">
+        <div class="row-group__head">
+          <h3 class="row-group__title" id="client-vehicles">
+            <span class="row-group__tab" appSnap="inline">{{ 'clients.vehicles' | translate }}</span>
+          </h3>
+          <p class="row-group__hint text-secondary">{{ 'clients.vehiclesHint' | translate }}</p>
+        </div>
+        <div class="row-group__rows">
+          @for (vehicle of vehicles(); track vehicle.id) {
             @let checked = !hidden().has(vehicle.id);
-            <div class="vehicle-tile" [class.vehicle-tile--checked]="checked">
-              <label class="vehicle-tile__toggle">
-                <input
-                  class="visually-hidden"
-                  type="checkbox"
-                  [checked]="checked"
-                  (change)="toggleVehicle(vehicle.id)"
-                />
-                <span class="vehicle-tile__check" aria-hidden="true">
-                  @if (checked) {
-                    <app-icon name="check" size="small" />
+            <div
+              class="vehicle-row"
+              [class.vehicle-row--hidden]="!checked"
+              [class.vehicle-row--archived]="vehicle.archived"
+            >
+              <div class="list-row vehicle-row__card">
+                <label class="vehicle-row__toggle">
+                  <input
+                    class="visually-hidden"
+                    type="checkbox"
+                    [checked]="checked"
+                    (change)="toggleVehicle(vehicle.id)"
+                  />
+                  <span class="vehicle-row__check" aria-hidden="true">
+                    @if (checked) {
+                      <app-icon name="check" size="small" />
+                    }
+                  </span>
+                  <app-vehicle-logo [vehicle]="vehicle.name" [kind]="vehicle.kind" />
+                  <span class="list-row__main">
+                    <span class="text-strong">{{
+                      vehicle.name || ('clients.unnamedVehicle' | translate)
+                    }}</span>
+                    @if (vehicle.plate) {
+                      <span class="text-secondary">{{ vehicle.plate }}</span>
+                    }
+                  </span>
+                  @if (vehicle.archived) {
+                    <span class="status-chip">{{ 'clients.vehicleArchived' | translate }}</span>
                   }
-                </span>
-                <app-vehicle-logo [vehicle]="vehicle.name" [kind]="vehicle.kind" />
-                <span class="vehicle-tile__body">
-                  <span class="text-strong">{{
-                    vehicle.name || ('clients.unnamedVehicle' | translate)
-                  }}</span>
-                  @if (vehicle.plate) {
-                    <span class="text-secondary text-small">{{ vehicle.plate }}</span>
+                </label>
+                <!-- Actions of the vehicle: archive / restore it, a new worksheet for it -->
+                <div class="vehicle-row__more" appDropdown #menu="appDropdown">
+                  <button
+                    type="button"
+                    class="icon-button vehicle-row__more-button"
+                    aria-haspopup="menu"
+                    [attr.aria-expanded]="menu.open()"
+                    [attr.aria-label]="'clients.vehicleActions' | translate"
+                    [attr.title]="'clients.vehicleActions' | translate"
+                    (click)="menu.toggle()"
+                  >
+                    <app-icon name="more" />
+                  </button>
+                  @if (menu.open()) {
+                    <div class="dropdown-menu" role="menu">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="dropdown-menu__item"
+                        [disabled]="!vehicle.name.trim() || vehicle.archived"
+                        (click)="menu.close(); createWorksheet(c, vehicle)"
+                      >
+                        <app-icon name="tool" size="small" />
+                        {{ 'clients.createWorksheet' | translate }}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="dropdown-menu__item"
+                        (click)="menu.close(); setVehicleArchived(c, vehicle, !vehicle.archived)"
+                      >
+                        <app-icon [name]="vehicle.archived ? 'unarchive' : 'archive'" size="small" />
+                        {{ (vehicle.archived ? 'clients.restoreVehicle' : 'clients.archiveVehicle') | translate }}
+                      </button>
+                    </div>
                   }
-                </span>
-              </label>
-              <!-- Vehicle info, and a new worksheet for this vehicle -->
-              <span class="vehicle-tile__buttons">
-                <button
-                  type="button"
-                  class="icon-button"
-                  aria-haspopup="dialog"
-                  [attr.aria-label]="'registration.open' | translate"
-                  [attr.title]="'registration.open' | translate"
-                  (click)="openVehicle.set({ id: vehicle.id, isNew: false })"
-                >
-                  <app-icon name="registration" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-button"
-                  [disabled]="!vehicle.name.trim()"
-                  [attr.aria-label]="'clients.newWorksheet' | translate"
-                  [attr.title]="'clients.newWorksheet' | translate"
-                  (click)="createWorksheet(c, vehicle)"
-                >
-                  <app-icon name="tool" />
-                </button>
-              </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="icon-button icon-button--secondary"
+                aria-haspopup="dialog"
+                [attr.aria-label]="'registration.open' | translate"
+                [attr.title]="'registration.open' | translate"
+                (click)="openVehicle.set({ id: vehicle.id, isNew: false })"
+              >
+                <app-icon name="registration" size="large" />
+              </button>
             </div>
           }
         </div>
@@ -142,49 +181,82 @@
         </button>
       </section>
 
-      <section class="block" aria-labelledby="client-worksheets">
-        <h3 class="text-subheading" id="client-worksheets">
-          {{ 'clients.openWorksheets' | translate }}
-        </h3>
-        @for (worksheet of openWorksheets(); track worksheet.id) {
-          <a class="list-row" [routerLink]="['/worksheets', worksheet.id]">
-            <app-vehicle-logo [vehicle]="worksheet.vehicle" [lifted]="true" />
-            <span class="list-row__main">
-              <span class="text-strong">{{ worksheet.vehicle }}</span>
-              @if (worksheet.date) {
-                <span class="text-secondary">{{ worksheet.date | date: 'dd.MM.yyyy' }}</span>
-              }
-            </span>
-            <app-icon name="chevron-right" />
-          </a>
-        } @empty {
-          <p class="text-secondary">{{ 'clients.noWorksheet' | translate }}</p>
+      <!-- Open worksheets, invoices: their tab opens / closes them -->
+      @let worksheetsOpen = !closedGroups().has('worksheets');
+      <section class="row-group" aria-labelledby="client-worksheets">
+        <div class="row-group__head">
+          <h3 class="row-group__title" id="client-worksheets">
+            <button
+              type="button"
+              class="row-group__toggle"
+              aria-controls="client-worksheets-rows"
+              [attr.aria-expanded]="worksheetsOpen"
+              (click)="toggleGroup('worksheets')"
+            >
+              <span class="row-group__tab" appSnap="inline">{{ 'clients.openWorksheets' | translate }}</span>
+              <span class="row-group__chevron"><app-icon name="chevron-down" size="small" /></span>
+            </button>
+          </h3>
+        </div>
+        <div class="row-group__rows" id="client-worksheets-rows" [hidden]="!worksheetsOpen">
+          @for (worksheet of openWorksheets(); track worksheet.id) {
+            <a class="list-row" appSnap [routerLink]="['/worksheets', worksheet.id]">
+              <app-vehicle-logo [vehicle]="worksheet.vehicle" [lifted]="true" />
+              <span class="list-row__main">
+                <span class="text-strong">{{ worksheet.vehicle }}</span>
+                @if (worksheet.date) {
+                  <span class="text-secondary">{{ worksheet.date | date: 'dd.MM.yyyy' }}</span>
+                }
+              </span>
+              <app-icon name="chevron-right" />
+            </a>
+          }
+        </div>
+        @if (worksheetsOpen && !openWorksheets().length) {
+          <p class="block__empty text-secondary">{{ 'clients.noWorksheet' | translate }}</p>
         }
       </section>
 
-      <section class="block" aria-labelledby="client-invoices">
-        <h3 class="text-subheading" id="client-invoices">{{ 'clients.invoices' | translate }}</h3>
-        @for (row of clientInvoices(); track row.invoice.id) {
-          <a class="list-row" [class.list-row--done]="row.status === 'paid'" [routerLink]="['/invoices', row.invoice.id]">
-            <app-vehicle-logo [vehicle]="row.vehicle" />
-            <span class="list-row__main">
-              <span class="text-strong">{{
-                'invoice.number' | translate: { number: row.invoice.number }
-              }}</span>
-              <span class="text-secondary"
-                >{{ row.vehicle }} · {{ row.invoice.date | date: 'dd.MM.yyyy' }}</span
-              >
-            </span>
-            <span class="list-row__amount"
-              >{{ invoices.company()?.currency }} {{ row.total | money }}</span
+      @let invoicesOpen = !closedGroups().has('invoices');
+      <section class="row-group" aria-labelledby="client-invoices">
+        <div class="row-group__head">
+          <h3 class="row-group__title" id="client-invoices">
+            <button
+              type="button"
+              class="row-group__toggle"
+              aria-controls="client-invoices-rows"
+              [attr.aria-expanded]="invoicesOpen"
+              (click)="toggleGroup('invoices')"
             >
-            <span class="status-chip status-chip--{{ row.status }}">
-              {{ 'invoice.status.' + row.status | translate }}
-            </span>
-            <app-icon name="chevron-right" />
-          </a>
-        } @empty {
-          <p class="text-secondary">{{ 'clients.noInvoice' | translate }}</p>
+              <span class="row-group__tab" appSnap="inline">{{ 'clients.invoices' | translate }}</span>
+              <span class="row-group__chevron"><app-icon name="chevron-down" size="small" /></span>
+            </button>
+          </h3>
+        </div>
+        <div class="row-group__rows" id="client-invoices-rows" [hidden]="!invoicesOpen">
+          @for (row of clientInvoices(); track row.invoice.id) {
+            <a class="list-row" appSnap [routerLink]="['/invoices', row.invoice.id]">
+              <app-vehicle-logo [vehicle]="row.vehicle" />
+              <span class="list-row__main">
+                <span class="text-strong">{{
+                  'invoice.number' | translate: { number: row.invoice.number }
+                }}</span>
+                <span class="text-secondary"
+                  >{{ row.vehicle }} · {{ row.invoice.date | date: 'dd.MM.yyyy' }}</span
+                >
+              </span>
+              <span class="list-row__amount"
+                >{{ invoices.company()?.currency }} {{ row.total | money }}</span
+              >
+              <span class="status-chip status-chip--{{ row.status }}">
+                {{ 'invoice.status.' + row.status | translate }}
+              </span>
+              <app-icon name="chevron-right" />
+            </a>
+          }
+        </div>
+        @if (invoicesOpen && !clientInvoices().length) {
+          <p class="block__empty text-secondary">{{ 'clients.noInvoice' | translate }}</p>
         }
       </section>
     </div>

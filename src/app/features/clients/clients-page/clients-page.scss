@@ -67,7 +67,12 @@
   gap: var(--space-200);
 }
 
-// "Add a vehicle": a button under the vehicles, as wide as its text
+// "Add a vehicle": a button under the vehicles (touching them), as wide as its text
 .block__add {
   align-self: flex-start;
+}
+
+// No worksheet / invoice: under the title tab
+.block__empty {
+  padding: var(--space-200) var(--space-400);
 }

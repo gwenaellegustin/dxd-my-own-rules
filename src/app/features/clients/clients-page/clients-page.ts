@@ -9,6 +9,7 @@ import { InvoiceStore } from '../../../core/services/invoice.store';
 import { ClientActivityService } from '../../../core/services/client-activity.service';
 import { invoiceTotals } from '../../../core/models/invoice.model';
 import { Client, Vehicle } from '../../../core/models/client.model';
+import { Dropdown } from '../../../shared/dropdown/dropdown';
 import { PanelsLayout } from '../../../layout/panels-layout/panels-layout';
 import { CardBadge, SortOption, VehicleCardGroup, VehicleSidebar } from '../../../shared/vehicle-sidebar/vehicle-sidebar';
 import { VehicleLogo } from '../../../shared/vehicle-logo/vehicle-logo';
@@ -41,6 +42,7 @@ import { familyName, sameName } from '../../../core/utils/names';
     Icon,
     MoneyPipe,
     SnapToGrid,
+    Dropdown,
   ],
   templateUrl: './clients-page.html',
   styleUrl: './clients-page.scss',
@@ -233,15 +235,37 @@ export class ClientsPage {
     });
   }
 
-  protected addVehicle(client: Client): void {
-    const vehicle = this.clients.addVehicle(client.id);
-    this.openVehicle.set({ id: vehicle.id, isNew: true });
+  /** The vehicles of the client shown, the archived ones last */
+  protected readonly vehicles = computed(() => {
+    const vehicles = this.client()?.vehicles ?? [];
+    return [...vehicles.filter((vehicle) => !vehicle.archived), ...vehicles.filter((vehicle) => vehicle.archived)];
+  });
+
+  /** Groups closed by their tab (open worksheets, invoices); kept from one client to the other */
+  protected readonly closedGroups = signal<ReadonlySet<string>>(new Set());
+
+  protected toggleGroup(id: string): void {
+    this.closedGroups.update((closed) => {
+      const next = new Set(closed);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   }
 
   /** New worksheet for this vehicle (and this client), then opened */
   protected createWorksheet(client: Client, vehicle: Vehicle): void {
     const worksheet = this.worksheets.create(vehicle.kind, { client: client.name, vehicle: vehicle.name });
     this.router.navigate(['/worksheets', worksheet.id]);
+  }
+
+  /** Archived: kept with its worksheets and invoices, shown last, no longer suggested */
+  protected setVehicleArchived(client: Client, vehicle: Vehicle, archived: boolean): void {
+    this.clients.updateVehicle(client.id, vehicle.id, { archived: archived || undefined });
+  }
+
+  protected addVehicle(client: Client): void {
+    const vehicle = this.clients.addVehicle(client.id);
+    this.openVehicle.set({ id: vehicle.id, isNew: true });
   }
 
   protected renameVehicle(client: Client, { from, to }: { from: string; to: string }): void {

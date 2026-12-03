@@ -42,10 +42,15 @@ export class ClientService {
     return this._clients().find((client) => client.id === id);
   }
 
-  /** Vehicle names of the given client, or every known vehicle when the client is unknown */
+  /**
+   * Vehicle names of the given client, or every known vehicle when the client is unknown (not the
+   * archived vehicles)
+   */
   vehiclesFor(clientName: string): string[] {
     const client = this.byName(clientName);
-    const vehicles = client ? client.vehicles : this.clients().flatMap((c) => c.vehicles);
+    const vehicles = (client ? client.vehicles : this.clients().flatMap((c) => c.vehicles)).filter(
+      (vehicle) => !vehicle.archived,
+    );
     return [...new Set(vehicles.map((vehicle) => vehicle.name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   }
 

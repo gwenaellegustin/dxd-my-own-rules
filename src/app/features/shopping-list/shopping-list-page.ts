@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ShoppingListService } from '../../core/services/shopping-list.service';
@@ -25,7 +26,7 @@ interface ShoppingDay {
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [DatePipe, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog],
+  imports: [DatePipe, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog, SnapToGrid],
   templateUrl: './shopping-list-page.html',
   styleUrl: './shopping-list-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

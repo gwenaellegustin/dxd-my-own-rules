@@ -385,15 +385,17 @@ $page-max-width: 1400px;
   min-width: 0;
 }
 
-// Vehicle cards: two per row (shown, hidden / hover, add). Each card fills its sample, so the
-// "Add" tile is as tall as the vehicle next to it, like on the client page
-.vehicle-tiles {
+// Vehicle rows (shown, hidden, hover) and the button adding one: two per row
+.vehicle-samples {
+  display: grid;
+  gap: var(--space-200);
+
   @include bp.area-from(bp.$width-sm, ds) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  > .state-sample > .vehicle-tile {
-    flex: 1;
+  .button--outlined {
+    align-self: flex-start;
   }
 }
 

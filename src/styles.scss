@@ -693,108 +693,131 @@ button {
 }
 
 // ---------------------------------------------------------------------------
-// Vehicle tiles and list rows (client page; shown in the design system page)
+// Groups of rows and their rows (client page, shopping list; shown in the design system page)
 // ---------------------------------------------------------------------------
 
-// Vehicle tiles: a hidden checkbox each (checked = its worksheets and invoices are shown) and a
-// button opening the vehicle file
-.vehicle-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--vehicle-tile-min-width), 1fr));
-  gap: var(--space-200);
+// A titled group of rows, like a section of the worksheet ("Labour" and its lines): a grey title
+// tab on top of its rows, which touch each other on a grey ground filling the gaps between their
+// round ends; the gaps on the edges stay open (the ground is one cell in from them)
+.row-group {
+  display: flex;
+  flex-direction: column;
 }
 
-.vehicle-tile {
+// The title tab, then what goes with it (a hint), on one row
+.row-group__head {
   display: flex;
   align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
-  border-radius: var(--radius-200);
-  color: var(--color-on-background);
-  user-select: none;
-  transition: background-color var(--transition-fast);
+  flex-wrap: wrap;
+  gap: 0 var(--space-400);
+}
 
-  &:hover,
-  &.is-hover {
-    background: var(--color-neutral);
-  }
+// With rows under it: grey under its bottom half down to them (from one cell in from the left,
+// like their ground), and after it a hollow quarter circle of one cell joins it to them
+.row-group__title {
+  position: relative;
+  margin: 0;
+  display: inline-flex;
 
-  &:has(input:focus-visible) {
-    outline: var(--stroke-strong) solid var(--color-on-background);
-    outline-offset: var(--space-050);
-  }
+  .row-group:has(.row-group__rows:not([hidden]) > *) & {
+    background: linear-gradient(var(--color-neutral), var(--color-neutral)) right bottom /
+      calc(100% - var(--cell-size)) 50% no-repeat;
 
-  // Not shown: dimmed
-  &:not(.vehicle-tile--checked) {
-    color: var(--color-on-background-faint);
-
-    .vehicle-tile__body * {
-      color: var(--color-on-background-faint);
+    &::after {
+      content: '';
+      position: absolute;
+      left: calc(100% - 1px);
+      bottom: -1px;
+      width: calc(var(--cell-size) + 1px);
+      height: calc(var(--cell-size) + 1px);
+      background: radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--cell-size) - 0.5px),
+        var(--color-neutral) var(--cell-size)
+      );
     }
   }
-
-  // Shown: strong border (like the selected card of the side panel)
-  &--checked {
-    border: var(--stroke-strong) solid var(--color-on-background);
-    padding: calc(var(--space-400) - var(--stroke-strong) + var(--stroke-border));
-  }
 }
 
-// Vehicle info, new worksheet: one above the other on the right of the tile. The tile itself
-// turns grey on hover: the buttons take a darker grey so they stand out from it
-.vehicle-tile__buttons {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-
-  .icon-button:not(:disabled):hover {
-    background: var(--color-neutral);
-  }
-}
-
-.vehicle-tile__toggle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
+// The tab itself: a grey pill in the title font (like the title of a section of the worksheet)
+.row-group__tab {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-200);
-  cursor: pointer;
+  height: var(--control-height);
+  padding-inline: calc(var(--space-400) + var(--space-200));
+  border-radius: var(--radius-200);
+  background: var(--color-neutral);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
 }
 
-.vehicle-tile__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+.row-group__hint {
+  font-size: var(--font-size-small);
 }
 
-// Checkbox look of the tile (the real checkbox is visually hidden)
-.vehicle-tile__check {
-  flex: none;
+// A group that opens / closes (open worksheets, invoices): its tab and a round tab with an arrow,
+// touching, like a section of the worksheet; the arrow turned when it is closed
+.row-group__toggle {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  text-align: left;
+
+  &:hover .row-group__chevron {
+    background: var(--color-on-background-faint);
+  }
+}
+
+.row-group__chevron {
   display: grid;
   place-content: center;
-  width: var(--checkbox-size);
-  height: var(--checkbox-size);
-  border: var(--stroke-border) solid var(--color-on-background);
-  border-radius: var(--radius-100);
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-circle);
+  background: var(--color-neutral);
+  transition: background-color var(--transition-fast);
 
-  .vehicle-tile--checked & {
-    background: var(--color-on-background);
-    border-color: var(--color-on-background);
-    color: var(--color-surface);
+  app-icon {
+    transition: transform var(--transition-fast);
+
+    [aria-expanded='false'] & {
+      transform: rotate(-90deg);
+    }
   }
 }
 
-// One worksheet or invoice: a link to it
+// The ground is one cell in from all the edges, like under the fields of the worksheet: the gaps
+// on the edges stay open. Vehicles: none, each row has its own (see .vehicle-row)
+.row-group__rows {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
+    calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+
+  &:has(> .vehicle-row) {
+    background: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// One row (a worksheet, an invoice, an item to buy): a pill like a line of the worksheet, without
+// its colours; two rows of text fill exactly two cells, more are rounded up to whole cells
+// (SnapToGrid: --snap-y)
 .list-row {
+  --row-padding-block: calc((var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2);
   display: flex;
   align-items: center;
   gap: var(--space-200);
-  padding: var(--space-400);
+  min-height: var(--control-height);
+  padding: calc(var(--row-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
+    calc(var(--row-padding-block) + var(--snap-y-end, 0px));
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   color: var(--color-on-background);
   text-decoration: none;
@@ -802,13 +825,7 @@ button {
 
   &:hover,
   &.is-hover {
-    background: var(--color-neutral);
-  }
-
-  // Finished (paid invoice): light grey, like the finished cards of the side panel; same hover
-  // as the other rows (the :hover rule above wins over it)
-  &--done {
-    background: var(--color-background);
+    background: var(--color-hover);
   }
 
   @include bp.area-below(bp.$width-xs) {
@@ -827,6 +844,72 @@ button {
 .list-row__amount {
   color: var(--color-on-background);
   white-space: nowrap;
+}
+
+// A vehicle of the client: a row with a checkbox (checked = its worksheets and invoices are
+// shown), and its registration document in a round button touching it on the right, like the
+// vehicle field of the worksheet. Each one the same: grey only in the gap under the joint of the
+// row and its button, the gap above stays open (so no ground under the rows of vehicles)
+.vehicle-row {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size) bottom /
+    var(--control-height) 50% no-repeat;
+
+  // Not shown, or archived: dimmed
+  &--hidden .list-row__main *,
+  &--archived .list-row__main * {
+    color: var(--color-on-background-faint);
+  }
+}
+
+// The row of the vehicle: what toggles it, then the button of its menu at its end
+.vehicle-row__card {
+  flex: 1;
+  min-width: 0;
+}
+
+.vehicle-row__toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-200);
+  cursor: pointer;
+  user-select: none;
+
+  &:has(input:focus-visible) {
+    outline: var(--stroke-strong) solid var(--color-on-background);
+    outline-offset: var(--space-050);
+  }
+}
+
+// Its menu (archive, new worksheet): a vertical "…" button of one cell, like the buttons of a
+// line of the worksheet (the row stays two cells high)
+.vehicle-row__more {
+  position: relative;
+  flex: none;
+}
+
+.vehicle-row__more-button {
+  width: var(--control-height-inline);
+  height: var(--control-height-inline);
+}
+
+// Checkbox look of the row (the real checkbox is visually hidden)
+.vehicle-row__check {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border: var(--stroke-border) solid var(--color-on-background);
+  border-radius: var(--radius-100);
+
+  .vehicle-row:not(.vehicle-row--hidden) & {
+    background: var(--color-on-background);
+    color: var(--color-surface);
+  }
 }
 
 // One item of a side panel (worksheet, invoice, client): a pill as high as a control, stacked

@@ -3,12 +3,19 @@
     <h1 class="visually-hidden">{{ 'nav.shoppingList' | translate }}</h1>
 
     @for (day of days(); track day.date) {
-      <section class="day" [attr.aria-label]="day.date | date: 'dd.MM.yyyy'">
-        <h2 class="day__date text-subheading">{{ day.date | date: 'dd.MM.yyyy' }}</h2>
+      <!-- A day: its date in the title tab, its items touching under it -->
+      <section class="row-group">
+        <div class="row-group__head">
+          <h2 class="row-group__title">
+            <span class="row-group__tab" appSnap="inline">{{ day.date | date: 'dd.MM.yyyy' }}</span>
+          </h2>
+        </div>
+        <div class="row-group__rows">
         @for (item of day.items; track item.id) {
           <!-- Clicking anywhere on the item checks / unchecks it, except on its links and buttons -->
           <div
-            class="item"
+            class="list-row item"
+            appSnap
             [class.item--ordered]="item.ordered"
             [attr.data-area]="'item:' + item.id"
             (click)="toggleFromRow($event, item)"
@@ -49,7 +56,7 @@
             }
             <button
               type="button"
-              class="icon-button"
+              class="icon-button item__remove"
               [attr.aria-label]="'shoppingList.remove' | translate"
               [attr.title]="'shoppingList.remove' | translate"
               (click)="list.remove(item.id)"
@@ -58,6 +65,7 @@
             </button>
           </div>
         }
+        </div>
       </section>
     } @empty {
       <p class="text-secondary">{{ 'shoppingList.empty' | translate }}</p>

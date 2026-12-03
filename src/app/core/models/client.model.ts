@@ -20,6 +20,8 @@ export interface Vehicle {
   registrationImage: string | null;
   /** Note about the vehicle / its registration document */
   registrationNote: string;
+  /** No longer brought in (sold…): kept with its worksheets and invoices, no longer suggested */
+  archived?: boolean;
 }
 
 export interface Client {
