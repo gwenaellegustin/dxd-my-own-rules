@@ -12,13 +12,12 @@
         </div>
         <div class="row-group__rows">
           @for (item of day.items; track item.id) {
-            <!-- Clicking anywhere on the item checks / unchecks it, except on its links and buttons -->
+            <!-- Checked / unchecked by its box only -->
             <div
               class="list-row item"
               appSnap
               [class.item--ordered]="item.ordered"
               [attr.data-area]="'item:' + item.id"
-              (click)="toggleFromRow($event, item)"
             >
               <label class="choice item__check">
                 <input

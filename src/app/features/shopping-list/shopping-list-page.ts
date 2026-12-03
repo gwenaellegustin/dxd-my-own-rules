@@ -92,12 +92,6 @@ export class ShoppingListPage {
     return this.clientOf(item)?.vehicles.find((vehicle) => vehicle.id === item.vehicleId);
   }
 
-  /** Click on the item itself (not on the checkbox, a link or a button): toggles "Ordered" */
-  protected toggleFromRow(event: MouseEvent, item: ShoppingListItem): void {
-    if ((event.target as HTMLElement).closest('a, button, input, label')) return;
-    this.list.setOrdered(item.id, !item.ordered);
-  }
-
   protected chooseClient(name: string): void {
     this.newClientName.set(name);
     this.newVehicleName.set('');

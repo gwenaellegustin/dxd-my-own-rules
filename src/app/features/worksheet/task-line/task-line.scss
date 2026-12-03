@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'choice';
 
 :host {
   // Colour of the line (to do, planned, done), also used by the spreading colour below
@@ -193,27 +194,8 @@
   display: contents;
 }
 
-// Its boxes (Planned, Done, the options of its fields): hovered, a round grey ground of one cell
-// behind the box, like the buttons of the line (note, delete); not when the line is locked
+// Its boxes (Planned, Done, the options of its fields): hovered, a round grey ground behind the
+// box, like the buttons of the line (note, delete); not when the line is locked
 .choice {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 50%;
-    left: calc((var(--checkbox-size) - var(--control-height-inline)) / 2);
-    width: var(--control-height-inline);
-    height: var(--control-height-inline);
-    translate: 0 -50%;
-    border-radius: var(--radius-circle);
-    transition: background-color var(--transition-fast);
-    pointer-events: none;
-  }
-
-  &:hover:not(:has(input:disabled))::before {
-    background: var(--color-hover);
-  }
+  @include choice.round-hover;
 }

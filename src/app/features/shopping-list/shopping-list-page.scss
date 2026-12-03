@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'choice';
 
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
@@ -7,17 +8,23 @@
 
 // The days one under the other: global .page-content (styles.scss)
 
-// One item (a row, global .list-row): ordered checkbox, quantity × label, links, delete. Clicking
-// it checks / unchecks it
+// One item (a row, global .list-row): ordered checkbox, quantity × label, links, delete. Checked
+// by its box only: the row itself has no hover (its box has one)
 .item {
-  cursor: pointer;
-  user-select: none;
+  &:hover {
+    background: var(--color-surface);
+  }
 
   // Ordered: label struck through (the "Ordered" chip says it; no colour on the whole row)
   &--ordered .item__label {
     color: var(--color-on-background-soft);
     text-decoration: line-through;
   }
+}
+
+// Its box: hovered, a round grey ground behind it, like the buttons of the row
+.item__check {
+  @include choice.round-hover;
 }
 
 // One cell, like the buttons of a line of the worksheet: the row stays two cells high
