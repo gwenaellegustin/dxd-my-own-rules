@@ -161,7 +161,13 @@ export class WorksheetPage {
         this.links.disconnect('card');
         return;
       }
-      this.links.connect('card', { element: card }, { element: content, box: () => bandBox(content) }, { follow: true });
+      // Over the border of the card (grey like the link): no light seam along its round corners
+      this.links.connect(
+        'card',
+        { element: card, overlap: 1 },
+        { element: content, box: () => bandBox(content) },
+        { follow: true },
+      );
     });
   }
 

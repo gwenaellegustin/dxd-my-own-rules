@@ -19,6 +19,12 @@ export interface LinkBox {
 export interface LinkEnd {
   element: HTMLElement;
   box?: () => LinkBox;
+  /**
+   * How far (px) the link may go over the edge of the element, when its border is grey like the
+   * link (the card shown): cut out exactly on its edge, a light seam would show along its round
+   * corners
+   */
+  overlap?: number;
 }
 
 export interface LinkOptions {
@@ -272,8 +278,10 @@ export class FluidLinkService {
     const [left, right] = link.toward === 'left' ? [p, p ** 3] : link.toward === 'right' ? [p ** 3, p] : [p, p];
     const solid = link.ends.map((end) => !!end.box) as [boolean, boolean];
     link.path!.setAttribute('d', drop(shape, left, right, cellSize(), solid));
-    // Cut out on their very edge: the link never covers their border
-    const ends = link.ends.map((end, i) => (end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, 0)));
+    // Cut out on their very edge: the link never covers their border (but its `overlap`)
+    const ends = link.ends.map((end, i) =>
+      end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, end.overlap ?? 0),
+    );
     // It passes under what is between them (cut out), over the pictures
     const under = link.under
       .filter((element) => element.isConnected)
