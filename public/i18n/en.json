@@ -465,7 +465,7 @@
       "clearableUsage": "The cross empties the field (search, kilometers…).",
       "hideableField": "Field that can be hidden",
       "hideableFieldUsage": "Invoice: a note or the observations can be hidden (kept, not printed) or deleted.",
-      "transcriptUsage": "What was said (bubble), the answer with what it changed (click: shows the element), an answer that could not be applied (light red, to validate).",
+      "transcriptUsage": "What was said (grey bubble on the right), the answer with what it changed (white bubble on the left; click a change: shows the element), an answer that could not be applied (light red bubble, to validate).",
       "userMessage": "Service done on the Kia, 61 240 km.",
       "assistantMessage": "Worksheet updated:",
       "userMessage2": "Add a parking brake check on the Fiat.",

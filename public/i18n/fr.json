@@ -457,7 +457,7 @@
       "clearableUsage": "La croix vide le champ (recherche, kilomètres…).",
       "hideableField": "Champ masquable",
       "hideableFieldUsage": "Facture : une note ou les observations peuvent être masquées (gardées, non imprimées) ou supprimées.",
-      "transcriptUsage": "Ce qui a été dit (bulle), la réponse avec ce qu’elle a changé (clic : montre l’élément), une réponse qui n’a pas pu être appliquée (rouge clair, à valider).",
+      "transcriptUsage": "Ce qui a été dit (bulle grise à droite), la réponse avec ce qu’elle a changé (bulle blanche à gauche ; clic sur un changement : montre l’élément), une réponse qui n’a pas pu être appliquée (bulle rouge clair, à valider).",
       "userMessage": "Service fait sur la Kia, 61 240 km.",
       "assistantMessage": "Fiche mise à jour :",
       "userMessage2": "Ajoute un contrôle du frein à main sur la Fiat.",

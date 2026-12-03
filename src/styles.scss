@@ -1577,7 +1577,8 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 }
 
 // ---------------------------------------------------------------------------
-// Transcript messages: what was said (bubble), the answer, an answer not applied (problem)
+// Transcript messages: what was said (grey bubble, right), the answer (white bubble, left), an
+// answer not applied (problem: light red bubble)
 // ---------------------------------------------------------------------------
 
 .message {
@@ -1585,12 +1586,17 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   border-radius: var(--radius-200);
 }
 
-// What was said: a bubble (with its tail) centred, its time above. Each exchange (what was said +
-// the answer) is separated from the next one by a larger space.
+// A conversation: what was said in grey bubbles on the right, the answers in white bubbles on the
+// left, each with its tail at the bottom on its side (a hollow quarter circle of one cell, like
+// the one after the arrow tab of a section). Each exchange (what was said + the answer) is
+// separated from the next one by a larger space.
+
+// What was said: its time above; room on the right for the tail
 .message--user {
   flex-direction: column;
-  align-items: center;
-  padding-inline: var(--space-400);
+  align-items: flex-end;
+  padding-left: var(--space-800);
+  padding-right: var(--cell-size);
 
   &:not(:first-of-type) {
     margin-top: var(--space-400);
@@ -1604,12 +1610,11 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   background: var(--color-neutral);
   color: var(--color-on-background);
   font-weight: var(--font-weight-strong);
-  text-align: center;
+  text-align: left;
   border: 0;
   border-radius: var(--radius-200) var(--radius-200) 0 var(--radius-200);
 
-  // Tail, bottom right: a hollow quarter circle of one cell after the bubble, like the one after
-  // the arrow tab of a section (accordion)
+  // Tail, bottom right
   &::after {
     content: '';
     position: absolute;
@@ -1626,47 +1631,71 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   color: var(--color-on-background-soft);
 }
 
-// The answer: what was done, said plainly (not a chat bubble), centred right under what was said
-// (small space); its change cards are as wide as the panel
+// The answer, right under what was said (small space): room on the left for the tail
 .message--assistant {
-  align-items: flex-start;
-  gap: var(--space-200);
-  margin-top: var(--space-100);
+  --bubble-fill: var(--color-surface);
+  --bubble-line: var(--color-on-background-faint);
+  margin-top: var(--space-200);
+  padding-left: var(--cell-size);
+  padding-right: var(--space-800);
   color: var(--color-on-background);
-  text-align: center;
 
   p {
     color: var(--color-on-background);
   }
 }
 
+// Its bubble: white with the border of the cards, its change cards inside (as wide as it)
 .message__body {
-  flex: 1;
+  position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-200);
+  padding: var(--space-400);
+  background: var(--bubble-fill);
+  border: var(--stroke-border) solid var(--bubble-line);
+  border-radius: var(--radius-200) var(--radius-200) var(--radius-200) 0;
+  text-align: left;
+
+  // Tail, bottom left, outlined like the bubble: over its border there (one shape with it), the
+  // curve meeting its left border, the bottom line continuing its bottom border
+  &::after {
+    content: '';
+    position: absolute;
+    right: 100%;
+    bottom: calc(-1 * var(--stroke-border));
+    width: calc(var(--cell-size) + var(--stroke-border));
+    height: calc(var(--cell-size) + var(--stroke-border));
+    background:
+      linear-gradient(var(--bubble-line), var(--bubble-line)) bottom / 100% var(--stroke-border)
+        no-repeat,
+      radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--cell-size) - 0.5px),
+        var(--bubble-line) var(--cell-size),
+        var(--bubble-line) calc(var(--cell-size) + var(--stroke-border) - 0.5px),
+        var(--bubble-fill) calc(var(--cell-size) + var(--stroke-border))
+      );
+  }
 }
 
-// Answer the assistant could not apply: light red, to be checked (Ok button)
+// Answer the assistant could not apply: a light red bubble, to be checked (Ok button)
 .message--problem {
-  padding: var(--space-400);
-  background: var(--color-error-bg);
-  border: var(--stroke-border) solid var(--color-error-line);
+  --bubble-fill: var(--color-error-bg);
+  --bubble-line: var(--color-error-line);
 }
 
 .message__no-action {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: var(--space-100);
 }
 
-// Not understood: the two most likely answers, then "Mark as read", centred
+// Not understood: the two most likely answers, then "Mark as read"
 .message__answers {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-200);
 }
 
