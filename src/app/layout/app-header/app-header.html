@@ -49,7 +49,14 @@
     [attr.title]="(racing() ? 'header.usualColors' : 'header.racingColors') | translate"
     (click)="toggleColors()"
   >
-    <app-icon [name]="racing() ? 'usual-colors' : 'racing-colors'" />
+    <span
+      class="color-toggle"
+      [class.color-toggle--racing]="racing()"
+      aria-hidden="true"
+    >
+      <span class="color-toggle__planned"></span>
+      <span class="color-toggle__done"></span>
+    </span>
   </button>
 </div>
 

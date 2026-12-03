@@ -91,3 +91,30 @@
   border-bottom: var(--stroke-border) solid var(--color-neutral);
   font-weight: var(--font-weight-strong);
 }
+
+// Small two-dot badge for switching status palettes (no large theme icon)
+.color-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: 22px;
+  height: 22px;
+  justify-content: center;
+  border-radius: var(--radius-circle);
+  background: var(--color-surface);
+}
+
+.color-toggle span {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-circle);
+  background: var(--color-on-background-faint);
+}
+
+.color-toggle--racing .color-toggle__planned {
+  background: var(--flag-yellow, #ffd100);
+}
+
+.color-toggle--racing .color-toggle__done {
+  background: var(--flag-green, #00a651);
+}

@@ -1456,6 +1456,16 @@ select.input {
   font-weight: var(--font-weight-strong);
   line-height: var(--line-height-single);
   white-space: nowrap;
+  gap: var(--space-100);
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: var(--radius-circle);
+    background: currentColor;
+  }
 
   // Same look as the count badges: tinted background, border and text of the status colour
   &--open {
@@ -1464,8 +1474,12 @@ select.input {
     color: var(--color-info);
   }
 
-  // Sent; overdue = sent and not paid after the payment term (same chip, other label)
-  &--sent,
+  &--sent {
+    background: var(--color-sent-bg);
+    border-color: var(--color-sent-line);
+    color: var(--color-sent);
+  }
+
   &--overdue {
     background: var(--color-error-bg);
     border-color: var(--color-error-line);
@@ -1476,6 +1490,13 @@ select.input {
     background: var(--color-success-bg);
     border-color: var(--color-success-line);
     color: var(--color-success);
+
+    &::before {
+      border-radius: 1px;
+      background:
+        conic-gradient(var(--color-surface) 25%, var(--color-success) 0 50%, var(--color-surface) 0 75%, var(--color-success) 0)
+        0 0 / 4px 4px;
+    }
   }
 }
 
