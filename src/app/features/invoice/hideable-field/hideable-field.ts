@@ -52,13 +52,20 @@ import { Icon } from '../../../shared/icon/icon';
     :host {
       position: relative;
       display: grid;
+      width: 100%;
       min-width: 0;
+      box-sizing: border-box;
+    }
+
+    :host > .textarea {
+      width: 100%;
+      box-sizing: border-box;
     }
 
     // On the first row of the field, like the cross of <app-clearable>
     .hideable-field__buttons {
       position: absolute;
-      top: calc(var(--control-height) / 2);
+      top: calc(var(--control-height-inline) / 2);
       right: var(--space-200);
       transform: translateY(-50%);
       display: flex;

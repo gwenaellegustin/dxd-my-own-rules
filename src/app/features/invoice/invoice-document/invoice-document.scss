@@ -213,6 +213,8 @@
 
 // Note of the worksheet line, under the item: a field while open, a text on paper / once sent
 .items__note {
+  display: block;
+  width: 100%;
   margin-top: var(--space-100);
 }
 
