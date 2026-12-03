@@ -76,8 +76,8 @@ const DURATION_OUT = 380;
 const DURATION_AWAY = 200;
 /** Frames the ends must stay in place before they are joined (page still loading, scrolling…) */
 const STABLE_FRAMES = 5;
-/** Ends that never settle are not joined */
-const PENDING_TIMEOUT = 3000;
+/** Ends that never settle are not joined (a first visit can move for a while: fonts, icons) */
+const PENDING_TIMEOUT = 10000;
 /** Points along the neck */
 const SAMPLES = 48;
 

@@ -26,8 +26,9 @@
 </div>
 </div>
 
-<!-- Right: undo / redo (edits of the whole app), then the user menu (settings, language) -->
-<div class="tools" role="group" [attr.aria-label]="'header.edits' | translate">
+<!-- Right: how the app looks (grid, colours), undo / redo (edits of the whole app), then the user
+     menu (settings, language) -->
+<div class="tools" role="group" [attr.aria-label]="'header.view' | translate">
   <!-- TEMPORARY: shows / hides the grid of the layout behind the app -->
   <button
     type="button"
@@ -39,6 +40,20 @@
   >
     <app-icon [name]="grid() ? 'grid-off' : 'grid'" />
   </button>
+  <!-- TEMPORARY: the status colours of racing flags (yellow: planned, green: done) or the usual ones -->
+  <button
+    type="button"
+    class="icon-button"
+    [attr.aria-pressed]="racing()"
+    [attr.aria-label]="(racing() ? 'header.usualColors' : 'header.racingColors') | translate"
+    [attr.title]="(racing() ? 'header.usualColors' : 'header.racingColors') | translate"
+    (click)="toggleColors()"
+  >
+    <app-icon [name]="racing() ? 'usual-colors' : 'racing-colors'" />
+  </button>
+</div>
+
+<div class="tools" role="group" [attr.aria-label]="'header.edits' | translate">
   <button
     type="button"
     class="icon-button"

@@ -359,7 +359,10 @@
     "undo": "Annuler (Ctrl+Z)",
     "redo": "Rétablir (Ctrl+Y)",
     "showGrid": "Afficher la grille",
-    "hideGrid": "Masquer la grille"
+    "hideGrid": "Masquer la grille",
+    "racingColors": "Couleurs des drapeaux de course",
+    "usualColors": "Couleurs habituelles",
+    "view": "Affichage"
   },
   "designSystem": {
     "title": "Design system",

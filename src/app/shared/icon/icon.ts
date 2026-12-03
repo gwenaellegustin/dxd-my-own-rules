@@ -15,6 +15,8 @@ const MATERIAL_SYMBOLS = {
   'chevron-right': 'keyboard_arrow_right',
   grid: 'grid_on',
   'grid-off': 'grid_off',
+  'racing-colors': 'sports_score',
+  'usual-colors': 'palette',
   close: 'close',
   delete: 'delete',
   edit: 'edit',

@@ -152,3 +152,18 @@
   --z-overlay: 100;
   --z-menu: 200;
 }
+
+// TEMPORARY (button next to the grid one in the header, AppHeader): the status colours of racing
+// flags, yellow for planned, green for done (class racing-colors on <html>). The flags for the
+// grounds and borders (lines, chips, cards of the transcript), darker shades of them for text and
+// icons, so they stay readable
+:root.racing-colors {
+  --flag-yellow: #ffd100;
+  --flag-green: #00a651;
+  --color-info: #7a5c00;
+  --color-info-bg: color-mix(in srgb, var(--flag-yellow) 50%, var(--color-surface));
+  --color-info-line: var(--flag-yellow);
+  --color-success: #006b31;
+  --color-success-bg: color-mix(in srgb, var(--flag-green) 40%, var(--color-surface));
+  --color-success-line: var(--flag-green);
+}

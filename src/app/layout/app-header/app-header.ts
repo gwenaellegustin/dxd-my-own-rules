@@ -44,9 +44,15 @@ export class AppHeader {
 
   /** TEMPORARY: the grid of the layout shown behind the app (class show-grid on <html>), remembered */
   protected readonly grid = signal(readPreference('grid') !== 'off');
+  /**
+   * TEMPORARY: the status colours of racing flags, yellow for planned, green for done (class
+   * racing-colors on <html>, see _tokens.scss), instead of the usual ones; remembered
+   */
+  protected readonly racing = signal(readPreference('colors') === 'racing');
 
   constructor() {
     effect(() => document.documentElement.classList.toggle('show-grid', this.grid()));
+    effect(() => document.documentElement.classList.toggle('racing-colors', this.racing()));
 
     inject(Router)
       .events.pipe(
@@ -64,5 +70,10 @@ export class AppHeader {
   protected toggleGrid(): void {
     this.grid.update((shown) => !shown);
     writePreference('grid', this.grid() ? null : 'off');
+  }
+
+  protected toggleColors(): void {
+    this.racing.update((racing) => !racing);
+    writePreference('colors', this.racing() ? 'racing' : null);
   }
 }

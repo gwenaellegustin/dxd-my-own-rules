@@ -359,7 +359,10 @@
     "undo": "Undo (Ctrl+Z)",
     "redo": "Redo (Ctrl+Y)",
     "showGrid": "Show the grid",
-    "hideGrid": "Hide the grid"
+    "hideGrid": "Hide the grid",
+    "racingColors": "Racing flag colours",
+    "usualColors": "Usual colours",
+    "view": "View"
   },
   "designSystem": {
     "title": "Design system",
