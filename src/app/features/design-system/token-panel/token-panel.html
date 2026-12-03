@@ -14,7 +14,7 @@
     ></div>
     <div class="panel__head">
       <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="openChange.emit(false)">
-        <span class="icon-button icon-button--secondary panel__button"><app-icon name="right-panel-close" size="large" /></span>
+        <span class="icon-button icon-button--secondary panel__button"><app-icon name="right-panel-close" /></span>
         <h2 class="text-heading">{{ 'designSystem.panel.title' | translate }}</h2>
         @if (ds.changedCount(); as count) {
           <span class="problem-badge" [attr.aria-label]="'designSystem.panel.changed' | translate: { count }">{{
@@ -114,7 +114,7 @@
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
     <!-- Its icon; the number of changed tokens on the round button -->
     <span class="icon-button icon-button--secondary panel__button">
-      <app-icon name="edit" size="large" />
+      <app-icon name="edit" />
       @if (ds.changedCount(); as count) {
         <span class="problem-badge rail__badge" [attr.aria-label]="'designSystem.panel.changed' | translate: { count }">{{
           count

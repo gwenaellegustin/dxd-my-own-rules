@@ -15,7 +15,7 @@
     ></div>
     <div class="panel__head">
       <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
-        <span class="icon-button icon-button--secondary panel__button"><app-icon name="right-panel-close" size="large" /></span>
+        <span class="icon-button icon-button--secondary panel__button"><app-icon name="right-panel-close" /></span>
         <h2 class="text-heading">{{ 'transcript.title' | translate }}</h2>
         @if (problemCount(); as count) {
           <span class="problem-badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{ count }}</span>
@@ -131,7 +131,7 @@
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
     <!-- Its icon; the number of problems on the round button -->
     <span class="icon-button icon-button--secondary panel__button">
-      <app-icon name="transcript" size="large" />
+      <app-icon name="transcript" />
       @if (problemCount(); as count) {
         <span class="problem-badge rail__badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{
           count

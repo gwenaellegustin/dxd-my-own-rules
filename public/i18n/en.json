@@ -473,7 +473,7 @@
       "problemAnswer1": "Fabrice's Kia",
       "problemAnswer2": "Matthieu's Bus",
       "iconSource": "All the icons come from Google Material Symbols (Outlined style), loaded from Google Fonts.",
-      "iconRule": "One size per use. Small: next to a text. Medium: alone in an icon button. Large: alone in the round button of a side panel or a main (black) icon button. Extra large: the picture of the item."
+      "iconRule": "One size per use. Small: next to a text. Medium: alone in an icon button (every grey round button: side panels, header, search…). Large: alone in a main (black) icon button. Extra large: the picture of the item."
     },
     "panel": {
       "title": "Tokens",
@@ -531,7 +531,7 @@
       "color-error-hover": "Hover of the red buttons (delete confirmation).",
       "icon-size-small": "Icon next to a text: text buttons, menus, fields, chips, badges, links.",
       "icon-size-medium": "Icon alone in an icon button, or alone at the end of a row (arrow of a link row).",
-      "icon-size-large": "Icon alone in the round button of a side panel, or in a main (black) icon button.",
+      "icon-size-large": "Icon alone in a main (black) icon button.",
       "icon-size-xlarge": "Picture standing for the item: vehicle logo, client card, photo to add.",
       "field-button-size": "Button inside a field (clear, hide, delete) and arrow of a list.",
       "dropdown-max-height": "Long lists of choices scroll beyond this height (combobox, choices of a rule).",
