@@ -886,14 +886,15 @@ button {
 }
 
 // A vehicle of the client: a row with a checkbox (checked = its worksheets and invoices are
-// shown), and its registration document in a round button touching it on the right, like the
-// vehicle field of the worksheet. Each one the same: grey only in the gap under the joint of the
-// row and its button, the gap above stays open (so no ground under the rows of vehicles)
+// shown), and its registration document in a round button touching it on the right, at its bottom
+// (a name on two lines makes the row taller), like the vehicle field of the worksheet. Each one
+// the same: grey only in the gap under the joint of the row and its button (its bottom cell), the
+// gap above stays open (so no ground under the rows of vehicles)
 .vehicle-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size)
-    bottom / var(--control-height) 50% no-repeat;
+    bottom / var(--control-height) var(--cell-size) no-repeat;
 
   // Not shown, or archived: dimmed
   &--hidden .list-row__main *,
