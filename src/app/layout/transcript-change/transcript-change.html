@@ -1,8 +1,11 @@
 @let target = targetLabel();
 @let rollbackState = state();
-<!-- Planned / Done shown in the values only when the change moves it (e.g. not for a note added
-     to a planned line: only the note changes) -->
+<!-- Only what the change moves: Planned / Done when it moves (not for a note added to a planned
+     line), the text when it changes (not for a line only marked done) -->
 @let statusMoves = change().statusBefore !== change().statusAfter;
+@let textMoves = change().before !== change().after;
+@let showStatus = statusMoves || !textMoves;
+@let showText = textMoves || !statusMoves;
 <button
   type="button"
   class="change"
@@ -22,7 +25,11 @@
       <ng-container
         *ngTemplateOutlet="
           value;
-          context: { text: change().before, status: statusMoves ? change().statusBefore : null, final: false }
+          context: {
+            text: showText ? change().before : '',
+            status: showStatus ? change().statusBefore : null,
+            final: false
+          }
         "
       />
     </span>
@@ -31,7 +38,11 @@
       <ng-container
         *ngTemplateOutlet="
           value;
-          context: { text: change().after, status: statusMoves ? change().statusAfter : null, final: true }
+          context: {
+            text: showText ? change().after : '',
+            status: showStatus ? change().statusAfter : null,
+            final: true
+          }
         "
       />
     </span>

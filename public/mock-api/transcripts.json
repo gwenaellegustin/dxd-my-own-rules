@@ -461,20 +461,16 @@
         "area": "line:engineOil",
         "labelKey": "template.fluids.engineOil",
         "before": "",
-        "after": "5W30 · 3.50",
+        "after": "3.50",
         "statusBefore": "planned",
         "statusAfter": "done",
         "patch": {
           "before": {
             "done": false,
-            "values": {},
             "quantity": ""
           },
           "after": {
             "done": true,
-            "values": {
-              "grade": "5W30"
-            },
             "quantity": "3.50"
           }
         }
