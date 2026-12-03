@@ -197,7 +197,7 @@
       calc(100% - var(--cell-size)) 100% no-repeat;
   }
 
-  .work-area__content--band &::after {
+  .work-area__content--band &::before {
     content: '';
     position: absolute;
     top: calc(100% - 1px);
@@ -212,7 +212,7 @@
     pointer-events: none;
   }
 
-  .section:last-child &::after {
+  .section:last-child &::before {
     display: none;
   }
 

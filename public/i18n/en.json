@@ -100,8 +100,8 @@
     "remove": "Remove the line"
   },
   "transcript": {
-    "title": "Transcript",
-    "rail": "Transcript",
+    "title": "Vocal notes",
+    "rail": "Vocal notes",
     "empty": "No message",
     "worksheet": "Worksheet · {{vehicle}} – {{client}}",
     "invoice": "Invoice No {{number}}",

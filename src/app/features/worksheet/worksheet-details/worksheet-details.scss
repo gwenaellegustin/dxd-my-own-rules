@@ -41,7 +41,7 @@
         calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
   }
 
-  :host(.with-band) &::after {
+  :host(.with-band) &::before {
     content: '';
     position: absolute;
     top: calc(100% - 1px);

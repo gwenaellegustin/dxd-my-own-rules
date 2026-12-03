@@ -799,6 +799,8 @@ button {
 // The ground is one cell in from all the edges, like under the fields of the worksheet: the gaps
 // on the edges stay open. Vehicles: none, each row has its own (see .vehicle-row)
 .row-group__rows {
+  // Painted after the title: its rows' borders stay over the quarter circle of the tab
+  position: relative;
   display: flex;
   flex-direction: column;
   background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
@@ -1633,24 +1635,29 @@ select.input {
 
 .message__bubble {
   position: relative;
-  // As much room as in the cards of the changes; in bold
+  // Bubble: shape and neutral colour of a secondary round/pill control
   padding: var(--space-400);
-  background: var(--color-surface);
+  background: var(--color-neutral);
+  color: var(--color-on-background);
   font-weight: var(--font-weight-strong);
   text-align: center;
-  border: var(--stroke-strong) solid var(--color-on-background);
+  border: 0;
   border-radius: var(--radius-200) var(--radius-200) 0 var(--radius-200);
 
-  // Tail of the bubble, bottom right
+  // Tail, bottom right: a hollow quarter circle of one cell after the bubble, like the one after
+  // the arrow tab of a section (accordion)
   &::after {
     content: '';
     position: absolute;
-    right: calc(var(--stroke-strong) * -1);
-    bottom: calc(var(--space-200) * -1);
-    width: var(--space-200);
-    height: var(--space-200);
-    background: var(--color-on-background);
-    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    left: calc(100% - 1px);
+    bottom: 0;
+    width: calc(var(--cell-size) + 1px);
+    height: var(--cell-size);
+    background: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--cell-size) - 0.5px),
+      var(--color-neutral) var(--cell-size)
+    );
   }
 }
 

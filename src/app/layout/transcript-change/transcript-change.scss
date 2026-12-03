@@ -13,7 +13,7 @@
   gap: var(--space-100);
   padding: var(--space-400);
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   color: var(--color-on-background);
   text-align: left;
@@ -24,10 +24,6 @@
   &:hover {
     border-color: var(--color-on-background);
     background: var(--color-neutral);
-
-    .change__show {
-      color: var(--color-on-background);
-    }
   }
 
   // Keyboard focus inside the card: once shown, the card is joined to the changed element by a
@@ -51,12 +47,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.change__show {
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-on-background-soft);
 }
 
 .change__values {
@@ -111,6 +101,7 @@
   background: var(--color-background);
   color: var(--color-on-background);
   font-weight: var(--font-weight-strong);
+  border-radius: var(--radius-200);
 }
 
 // No value before / after: "empty", in italics, not struck through
@@ -143,30 +134,12 @@
   position: absolute;
   right: var(--space-200);
   bottom: var(--space-200);
-  display: grid;
-  place-content: center;
-  width: calc(var(--icon-size-small) + 2 * var(--space-100));
-  height: calc(var(--icon-size-small) + 2 * var(--space-100));
-  border: var(--stroke-border) solid var(--color-on-background);
-  border-radius: var(--radius-200);
-  background: var(--color-surface);
-  color: var(--color-on-background);
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  width: var(--control-height-inline);
+  height: var(--control-height-inline);
+  background: transparent;
 
-  &:hover {
-    border-color: var(--color-on-background);
-    background: var(--color-neutral);
-  }
-
-  &:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: default;
-
-    &:hover {
-      border-color: var(--color-on-background);
-      background: var(--color-surface);
-    }
+  &:hover:not(:disabled),
+  &.is-hover {
+    background: var(--color-hover);
   }
 }
