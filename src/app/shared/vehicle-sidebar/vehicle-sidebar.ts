@@ -129,17 +129,24 @@ export class VehicleSidebar {
   /** Width chosen by dragging the right edge, kept from one page to the other */
   protected readonly widths = inject(PanelWidthService);
 
-  /** Collapsible groups opened (true) or closed (false) by their tab, by group id */
+  /** What the search looks for (trimmed, lower case); empty: no search */
+  private readonly search = computed(() => this.query().trim().toLowerCase());
+  /** Collapsible groups opened (true) or closed (false) by their tab, by group id (no search) */
   private readonly toggled = signal<Record<string, boolean>>({});
+  /** The same while searching, for this search only: each new search opens the groups again */
+  private readonly toggledInSearch = linkedSignal<string, Record<string, boolean>>({
+    source: this.search,
+    computation: () => ({}),
+  });
 
   /**
    * Groups filtered by the search; empty groups are hidden. A collapsible group is closed at
-   * first, but open while searching or when it holds the card shown, so neither is ever hidden;
-   * its tab decides once used.
+   * first, but open while searching (even if its tab closed it before) or when it holds the card
+   * shown, so neither is ever hidden; its tab decides once used (during a search, for that search).
    */
   protected readonly visibleGroups = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    const toggled = this.toggled();
+    const query = this.search();
+    const toggled = query ? this.toggledInSearch() : this.toggled();
     return this.groups()
       .map((group) => {
         const cards = group.cards.filter((card) => !query || searchText(card).includes(query));
@@ -151,7 +158,8 @@ export class VehicleSidebar {
   });
 
   protected toggleGroup(id: string, expanded: boolean): void {
-    this.toggled.update((toggled) => ({ ...toggled, [id]: !expanded }));
+    const toggled = this.search() ? this.toggledInSearch : this.toggled;
+    toggled.update((groups) => ({ ...groups, [id]: !expanded }));
   }
 }
 
