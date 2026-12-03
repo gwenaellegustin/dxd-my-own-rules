@@ -110,6 +110,7 @@
   // invoice sheet is exactly this wide
   --page-max-width: calc(28 * var(--cell-size));
   --panel-width: calc(10 * var(--cell-size)); // side panels when open (left sidebar, transcript, tokens)
+  --transcript-width: calc(2 * var(--panel-width)); // the transcript when open (desktop): twice a side panel
   --rail-width: var(--control-height); // side panels when collapsed: one button wide
   // Width of a side panel chosen by dragging its inner edge (desktop only)
   --panel-min-width: calc(8 * var(--cell-size));

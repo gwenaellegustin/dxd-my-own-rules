@@ -4,7 +4,20 @@
 
 @include side-panel.side-panel(right);
 
-// Width, resize handle: side-panel mixin (PanelResize)
+// Width, resize handle: side-panel mixin (PanelResize). Desktop: twice as wide as the side panel
+// on the left (--transcript-width), unless a width was chosen by dragging its edge; the side panel
+// closes if the work area would be too narrow then (PanelsLayout)
+.panel {
+  width: round(nearest, var(--panel-chosen-width, var(--transcript-width)), 1px);
+
+  @include bp.tablet-down {
+    width: var(--panel-width);
+  }
+
+  @include bp.mobile {
+    width: auto;
+  }
+}
 
 .day {
   display: flex;

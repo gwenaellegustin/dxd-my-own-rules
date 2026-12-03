@@ -118,6 +118,11 @@ export class VehicleSidebar {
     this.leave.start();
   }
 
+  /** Closed to make room (the transcript opening, see PanelsLayout): as with its button */
+  slideOut(): void {
+    if (this.open() && !this.leave.leaving()) this.close();
+  }
+
   constructor() {
     // Opened again while sliding out: shown at once
     effect(() => {
